@@ -24,7 +24,7 @@
 
 - **즉시 프로덕션에 적용 가능한 AI 거버넌스 컴포넌트** — 복사-붙여넣기가 아닌 `pip install`로 시작하는 실무 라이브러리
 - **AI 기본법(한국), EU AI Act, NIST AI RMF를 실코드로 구현한 유일한 오픈소스** — 법령 조항과 코드 모듈의 1:1 매핑
-- **22개 챕터, 129개 실행 가능 코드블록, `core/` 재사용 라이브러리** — 처음부터 끝까지 일관된 거버넌스 아키텍처
+- **22개 챕터, 237개 실행 가능 코드블록, `core/` 재사용 라이브러리** — 처음부터 끝까지 일관된 거버넌스 아키텍처
 
 ---
 
@@ -87,13 +87,13 @@ python -m aigov drift --baseline train.csv --current prod.csv
 
 `data/` 폴더에는 의도적으로 편향·드리프트가 주입된 데이터셋이 포함되어 있습니다.
 
-| 데이터셋 | 주입된 문제 | 탐지 챕터 |
-|---------|-----------|---------|
-| `data/biased_hiring.csv` | 성별 편향 (Demographic Parity 위반) | ch03, ch11 |
-| `data/drifted_credit.csv` | 분포 드리프트 (12개월 누적) | ch12, ch14 |
-| `data/poisoned_supply.csv` | 데이터 공급망 오염 | ch15 |
+| 데이터셋 | 주입된 문제 | 탐지 명령 | 관련 챕터 |
+|---------|-----------|----------|---------|
+| `data/biased_hiring.csv` | 성별 편향 (Demographic Parity 위반) | `python -m aigov check --data data/biased_hiring.csv` | ch03, ch11 |
+| `data/drifted_credit.csv` | 분포 드리프트 (12개월 누적) | `python -m aigov drift --baseline ... --current ...` | ch12, ch14 |
+| `data/poisoned_supply.csv` | 데이터 공급망 오염 (정답 라벨 `is_poisoned` 포함) | 자체 탐지기 구현 실습용 | ch15 |
 
-각 노트북에서 거버넌스 도구가 이 문제들을 어떻게 자동 탐지하는지 직접 확인하세요.
+CLI 한 줄로 주입된 문제가 자동 탐지되는 것을 확인할 수 있습니다 (예: `biased_hiring.csv` → DP Ratio 0.475, 위험 등급 HIGH). 관련 챕터에서는 같은 문제를 탐지하는 도구를 직접 구현합니다.
 
 ---
 
@@ -117,7 +117,7 @@ python -m aigov drift --baseline train.csv --current prod.csv
 - **드리프트 감지**: evidently, alibi-detect 기반 데이터/개념 드리프트 모니터링
 - **MLOps 거버넌스**: MLflow 실험 추적 및 모델 레지스트리
 - **보안**: 적대적 공격 탐지, 페더레이션 러닝
-- **GenAI 거버넌스**: RAG, 환각 제어, 워터마킹
+- **GenAI 거버넌스**: 프롬프트 인젝션 방어, RAG 근거성(Groundedness) 검증, LLM 모니터링 대시보드
 
 ---
 
@@ -125,28 +125,28 @@ python -m aigov drift --baseline train.csv --current prod.csv
 
 | 챕터 | 제목 | 코드 수 | Colab 실행 |
 |------|------|---------|-----------|
-| ch01 | AI 거버넌스 개념과 필요성 | 1 | [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/back2zion/ai-governance-handbook/blob/main/notebooks/ch01.ipynb) |
-| ch02 | 글로벌 AI 거버넌스 프레임워크 | 2 | [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/back2zion/ai-governance-handbook/blob/main/notebooks/ch02.ipynb) |
-| ch03 | AI 윤리 실무화 | 12 | [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/back2zion/ai-governance-handbook/blob/main/notebooks/ch03.ipynb) |
-| ch04 | AI 거버넌스 조직 체계 | 3 | [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/back2zion/ai-governance-handbook/blob/main/notebooks/ch04.ipynb) |
-| ch05a | AI 정책 설계 | 4 | [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/back2zion/ai-governance-handbook/blob/main/notebooks/ch05a.ipynb) |
-| ch05b | 산업별 AI 적용 | 5 | [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/back2zion/ai-governance-handbook/blob/main/notebooks/ch05b.ipynb) |
-| ch06 | 거버넌스 도구와 플랫폼 | 6 | [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/back2zion/ai-governance-handbook/blob/main/notebooks/ch06.ipynb) |
-| ch07 | 사례 연구 | 4 | [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/back2zion/ai-governance-handbook/blob/main/notebooks/ch07.ipynb) |
-| ch08 | 유즈케이스 발굴 | 5 | [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/back2zion/ai-governance-handbook/blob/main/notebooks/ch08.ipynb) |
-| ch09 | 데이터 거버넌스 | 7 | [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/back2zion/ai-governance-handbook/blob/main/notebooks/ch09.ipynb) |
-| ch10 | 모델 개발 거버넌스 | 6 | [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/back2zion/ai-governance-handbook/blob/main/notebooks/ch10.ipynb) |
-| ch11 | 알고리즘 감사와 인증 | 3 | [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/back2zion/ai-governance-handbook/blob/main/notebooks/ch11.ipynb) |
-| ch12 | 운영 및 생명주기 관리 | 6 | [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/back2zion/ai-governance-handbook/blob/main/notebooks/ch12.ipynb) |
-| ch12b | 생성 AI 거버넌스 | 3 | [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/back2zion/ai-governance-handbook/blob/main/notebooks/ch12b.ipynb) |
-| ch13 | 거버넌스 아키텍처 | 9 | [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/back2zion/ai-governance-handbook/blob/main/notebooks/ch13.ipynb) |
-| ch14 | 도구 및 플랫폼 | 9 | [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/back2zion/ai-governance-handbook/blob/main/notebooks/ch14.ipynb) |
-| ch15 | 보안과 프라이버시 | 13 | [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/back2zion/ai-governance-handbook/blob/main/notebooks/ch15.ipynb) |
-| ch16 | 의료 AI 거버넌스 | 3 | [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/back2zion/ai-governance-handbook/blob/main/notebooks/ch16.ipynb) |
-| ch17 | 금융 AI 거버넌스 | 10 | [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/back2zion/ai-governance-handbook/blob/main/notebooks/ch17.ipynb) |
-| ch18 | 공공 AI 거버넌스 | 6 | [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/back2zion/ai-governance-handbook/blob/main/notebooks/ch18.ipynb) |
-| ch19 | 산업 AI 거버넌스 | 6 | [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/back2zion/ai-governance-handbook/blob/main/notebooks/ch19.ipynb) |
-| ch20 | AI 거버넌스의 미래 | 5 | [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/back2zion/ai-governance-handbook/blob/main/notebooks/ch20.ipynb) |
+| ch01 | AI 거버넌스 개념과 필요성 | 3 | [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/back2zion/ai-governance-handbook/blob/main/notebooks/ch01.ipynb) |
+| ch02 | 글로벌 AI 거버넌스 프레임워크 | 7 | [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/back2zion/ai-governance-handbook/blob/main/notebooks/ch02.ipynb) |
+| ch03 | AI 윤리 실무화 | 16 | [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/back2zion/ai-governance-handbook/blob/main/notebooks/ch03.ipynb) |
+| ch04 | AI 거버넌스 조직 체계 | 5 | [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/back2zion/ai-governance-handbook/blob/main/notebooks/ch04.ipynb) |
+| ch05a | AI 정책 설계 | 11 | [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/back2zion/ai-governance-handbook/blob/main/notebooks/ch05a.ipynb) |
+| ch05b | 산업별 AI 적용 | 9 | [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/back2zion/ai-governance-handbook/blob/main/notebooks/ch05b.ipynb) |
+| ch06 | 오픈소스 거버넌스 도구 실전 활용 | 8 | [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/back2zion/ai-governance-handbook/blob/main/notebooks/ch06.ipynb) |
+| ch07 | 사례 연구 | 6 | [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/back2zion/ai-governance-handbook/blob/main/notebooks/ch07.ipynb) |
+| ch08 | 유즈케이스 발굴 | 12 | [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/back2zion/ai-governance-handbook/blob/main/notebooks/ch08.ipynb) |
+| ch09 | 데이터 거버넌스 | 15 | [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/back2zion/ai-governance-handbook/blob/main/notebooks/ch09.ipynb) |
+| ch10 | 모델 개발 거버넌스 | 12 | [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/back2zion/ai-governance-handbook/blob/main/notebooks/ch10.ipynb) |
+| ch11 | 알고리즘 감사와 인증 | 5 | [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/back2zion/ai-governance-handbook/blob/main/notebooks/ch11.ipynb) |
+| ch12 | 운영 및 생명주기 관리 | 12 | [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/back2zion/ai-governance-handbook/blob/main/notebooks/ch12.ipynb) |
+| ch12b | 생성 AI 거버넌스 | 8 | [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/back2zion/ai-governance-handbook/blob/main/notebooks/ch12b.ipynb) |
+| ch13 | 거버넌스 아키텍처 | 20 | [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/back2zion/ai-governance-handbook/blob/main/notebooks/ch13.ipynb) |
+| ch14 | 거버넌스 플랫폼 통합과 자동화 | 12 | [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/back2zion/ai-governance-handbook/blob/main/notebooks/ch14.ipynb) |
+| ch15 | 보안과 프라이버시 | 16 | [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/back2zion/ai-governance-handbook/blob/main/notebooks/ch15.ipynb) |
+| ch16 | 의료 AI 거버넌스 | 10 | [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/back2zion/ai-governance-handbook/blob/main/notebooks/ch16.ipynb) |
+| ch17 | 금융 AI 거버넌스 | 18 | [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/back2zion/ai-governance-handbook/blob/main/notebooks/ch17.ipynb) |
+| ch18 | 공공 AI 거버넌스 | 12 | [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/back2zion/ai-governance-handbook/blob/main/notebooks/ch18.ipynb) |
+| ch19 | 산업 AI 거버넌스 | 11 | [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/back2zion/ai-governance-handbook/blob/main/notebooks/ch19.ipynb) |
+| ch20 | AI 거버넌스의 미래 | 9 | [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/back2zion/ai-governance-handbook/blob/main/notebooks/ch20.ipynb) |
 
 ---
 
