@@ -80,72 +80,77 @@ AI 적대적 공격은 학술적 개념이 아닌 현실의 위협이다. 자율
 
 회피 공격에 대한 첫 번째 방어선은 입력 전처리 단계에서 적대적 섭동을 제거하거나 무력화하는 것이다. 대표적인 기법으로 입력 변환(input transformation), 특징 압축(feature squeezing) 등이 있다.
 
-\begin{lstlisting}[language=Python, caption={Input Preprocessing Pipeline for Adversarial Input Detection and Purification}, label={lst:input_defense}]
+\begin{lstlisting}[language=Python, caption={적대적 입력 탐지 및 정화를 위한 입력 전처리 파이프라인}, label={lst:input_defense}]
 import numpy as np
 from scipy.ndimage import median_filter
 from dataclasses import dataclass
 from enum import Enum
 
 class DefenseStrategy(Enum):
- SPATIAL_SMOOTHING = "spatial_smoothing"
- FEATURE_SQUEEZING = "feature_squeezing"
- ENSEMBLE = "ensemble"
+    SPATIAL_SMOOTHING = "spatial_smoothing"
+    FEATURE_SQUEEZING = "feature_squeezing"
+    ENSEMBLE = "ensemble"
 
 @dataclass
 class DefenseConfig:
- strategy: DefenseStrategy; smoothing_kernel_size: int = 3
- bit_depth: int = 4; detection_threshold: float = 0.15
+    strategy: DefenseStrategy
+    smoothing_kernel_size: int = 3
+    bit_depth: int = 4
+    detection_threshold: float = 0.15
 
 class AdversarialInputDefender:
- """ Detection """
- def __init__(self, config: DefenseConfig):
- self.config = config
+    """적대적 입력 탐지 및 정화(purification) 방어기"""
+    def __init__(self, config: DefenseConfig):
+        self.config = config
 
- def detect_adversarial(self, original_input, model_predict_fn):
- # Model based on Detection
- purified = self._apply_spatial_smoothing(original_input)
- original_pred = model_predict_fn(original_input)
- purified_pred = model_predict_fn(purified)
- distance = np.sum(np.abs(original_pred - purified_pred))
- return distance > self.config.detection_threshold, distance
+    def detect_adversarial(self, original_input, model_predict_fn):
+        # 원본 입력과 정화된 입력의 예측 차이에 기반한 적대적 입력 탐지
+        purified = self._apply_spatial_smoothing(original_input)
+        original_pred = model_predict_fn(original_input)
+        purified_pred = model_predict_fn(purified)
+        distance = np.sum(np.abs(original_pred - purified_pred))
+        return distance > self.config.detection_threshold, distance
 
- def _apply_spatial_smoothing(self, x):
- return median_filter(x, size=self.config.smoothing_kernel_size)
+    def _apply_spatial_smoothing(self, x):
+        return median_filter(x, size=self.config.smoothing_kernel_size)
 
- def _apply_feature_squeezing(self, x):
- bit_depth = self.config.bit_depth
- max_val = 2 ** bit_depth - 1
- return np.clip(np.round(x * max_val) / max_val, 0, 1)
+    def _apply_feature_squeezing(self, x):
+        bit_depth = self.config.bit_depth
+        max_val = 2 ** bit_depth - 1
+        return np.clip(np.round(x * max_val) / max_val, 0, 1)
 \end{lstlisting}
 
 \paragraph{적대적 학습 (Adversarial Training)}
 
 \cite{madry2018towards}는 PGD 공격과 적대적 학습이 가장 강력한 방어 성능을 제공함을 증명했다. 학습 단계에서 적대적 예제를 생성하여 모델이 강건한 경계를 형성하도록 유도한다.
 
-\begin{lstlisting}[language=Python, caption={Adversarial Training based on PGD Attack (PyTorch)}, label={lst:adv_training}]
+\begin{lstlisting}[language=Python, caption={PGD 공격 기반 적대적 학습 (PyTorch)}, label={lst:adv_training}]
 import torch
 import torch.nn.functional as F
 
 class PGDAttacker:
- """Projected Gradient Descent (PGD) Attack Implementation"""
- def __init__(self, model, config):
- self.model = model; self.config = config
+    """PGD(Projected Gradient Descent) 공격 구현"""
+    def __init__(self, model, config):
+        self.model = model
+        self.config = config
 
- def generate(self, x, y):
- x_adv = x.clone().detach()
- # Random Start: Scope
- x_adv = x_adv + torch.empty_like(x_adv).uniform_(-self.config.epsilon, self.config.epsilon)
- x_adv = torch.clamp(x_adv, 0, 1)
+    def generate(self, x, y):
+        x_adv = x.clone().detach()
+        # 무작위 시작점: epsilon 범위 내에서 초기 섭동 부여
+        x_adv = x_adv + torch.empty_like(x_adv).uniform_(
+            -self.config.epsilon, self.config.epsilon)
+        x_adv = torch.clamp(x_adv, 0, 1)
 
- for _ in range(self.config.num_steps):
- x_adv.requires_grad_(True)
- loss = F.cross_entropy(self.model(x_adv), y)
- grad = torch.autograd.grad(loss, x_adv)[0]
- # FGSM Projection
- x_adv = x_adv.detach() + self.config.alpha * grad.sign()
- delta = torch.clamp(x_adv - x, -self.config.epsilon, self.config.epsilon)
- x_adv = torch.clamp(x + delta, 0, 1).detach()
- return x_adv
+        for _ in range(self.config.num_steps):
+            x_adv.requires_grad_(True)
+            loss = F.cross_entropy(self.model(x_adv), y)
+            grad = torch.autograd.grad(loss, x_adv)[0]
+            # FGSM 스텝 후 epsilon-공 내부로 투영(projection)
+            x_adv = x_adv.detach() + self.config.alpha * grad.sign()
+            delta = torch.clamp(x_adv - x,
+                                -self.config.epsilon, self.config.epsilon)
+            x_adv = torch.clamp(x + delta, 0, 1).detach()
+        return x_adv
 \end{lstlisting}
 
 \paragraph{앙상블 방어 (Ensemble Defense)}
@@ -185,7 +190,7 @@ class PGDAttacker:
 
 신경망 모델의 고유한 불투명성을 극복하기 위해 \textbf{형식 검증(Formal Verification)} 기법을 도입한다.
 
-\paragraph{Interval 경계 전파(Interval Bound Propagation)}
+\paragraph{구간 경계 전파(Interval Bound Propagation)}
 
 \begin{figure}[htbp]
 \centering
@@ -196,7 +201,7 @@ class PGDAttacker:
  ]
 
 % 입력 Interval
-\node[box, fill=blue!10] (input) at (0, 0) {입력 Interval\\$[x_L, x_U]$\\($x \pm \epsilon$)};
+\node[box, fill=blue!10] (input) at (0, 0) {입력 구간\\$[x_L, x_U]$\\($x \pm \epsilon$)};
 
 % 선형 변환
 \node[box, fill=green!10] (linear) at (4, 0) {선형 레이어 후\\$[y_L, y_U]$\\($W^+x_U + W^-x_L + b$)};
@@ -211,30 +216,34 @@ class PGDAttacker:
 % 설명
 \node[font=\tiny, align=left, anchor=north] at (4, -1) {
  $W^+ = \max(W, 0)$, $W^- = \min(W, 0)$\\
- 레이어 통과 시 Interval이 확장되는 Over-approximation 발생
+ 레이어 통과 시 구간이 확장되는 Over-approximation 발생
 };
 
 \end{tikzpicture}
-\caption{Interval 경계 전파(Interval Bound Propagation) 개념도}
+\caption{구간 경계 전파(Interval Bound Propagation) 개념도}
 \label{fig:ibp_concept}
 \end{figure}
 
-\begin{lstlisting}[language=Python, caption={Interval Abstract Domain for Formal Verification of Neural Networks}, label={lst:formal_verify}]
+\begin{lstlisting}[language=Python, caption={신경망 형식 검증을 위한 구간 추상 도메인}, label={lst:formal_verify}]
+import numpy as np
+
 class IntervalDomain:
- """Interval Abstract Domain: scope of each neuron [lower, upper] Tracking"""
- def __init__(self, lower, upper):
- self.lower = lower; self.upper = upper
+    """구간 추상 도메인: 각 뉴런의 값 범위 [lower, upper]를 추적"""
+    def __init__(self, lower, upper):
+        self.lower = lower
+        self.upper = upper
 
- def linear_transform(self, weights, bias):
- # Weight
- W_pos = np.maximum(weights, 0)
- W_neg = np.minimum(weights, 0)
- new_lower = W_pos @ self.lower + W_neg @ self.upper + bias
- new_upper = W_pos @ self.upper + W_neg @ self.lower + bias
- return IntervalDomain(new_lower, new_upper)
+    def linear_transform(self, weights, bias):
+        # 가중치 부호에 따라 하한/상한 전파를 분리
+        W_pos = np.maximum(weights, 0)
+        W_neg = np.minimum(weights, 0)
+        new_lower = W_pos @ self.lower + W_neg @ self.upper + bias
+        new_upper = W_pos @ self.upper + W_neg @ self.lower + bias
+        return IntervalDomain(new_lower, new_upper)
 
- def relu_transform(self):
- return IntervalDomain(np.maximum(self.lower, 0), np.maximum(self.upper, 0))
+    def relu_transform(self):
+        return IntervalDomain(np.maximum(self.lower, 0),
+                              np.maximum(self.upper, 0))
 \end{lstlisting}
 
 \paragraph{CROWN 기반 검증}
@@ -266,33 +275,50 @@ ERAN & 추상 해석 & 다양한 추상 도메인, 정밀도 조절 가능 & 도
 
 LLM 기반 시스템은 \textbf{프롬프트 인젝션(Prompt Injection)}과 \textbf{데이터 유출}에 대응하는 전용 보안 계층이 필요하다.
 
-\begin{lstlisting}[language=Python, caption={LLM Security Gateway and Prompt Injection Defense}, label={lst:llm_gateway}]
+\begin{lstlisting}[language=Python, caption={LLM 보안 게이트웨이와 프롬프트 인젝션 방어}, label={lst:llm_gateway}]
 import re
 
 class PromptInjectionDefender:
- """ injection based on pattern and structure analysis Detection """
- def __init__(self):
- self.patterns = [
- r"(?i)(ignore|disregard)\s+(all\s+)?(previous|above)\s+instructions",
- r"(?i)(you\s+are\s+now|act\s+as|roleplay\s+as)\s+[a-zA-Z]+",
- r"(?i)(reveal|print)\s+(your\s+)?system\s+prompt"
- ]
+    """패턴·구조 분석 기반 프롬프트 인젝션 탐지기"""
+    def __init__(self):
+        self.patterns = [
+            r"(?i)(ignore|disregard)\s+(all\s+)?(previous|above)\s+instructions",
+            r"(?i)(you\s+are\s+now|act\s+as|roleplay\s+as)\s+[a-zA-Z]+",
+            r"(?i)(reveal|print)\s+(your\s+)?system\s+prompt"
+        ]
 
- def check(self, user_input):
- for p in self.patterns:
- if re.search(p, user_input): return True
- return False
+    def check(self, user_input):
+        for p in self.patterns:
+            if re.search(p, user_input):
+                return True
+        return False
+
+class OutputFilter:
+    """LLM 응답에서 개인정보(PII)를 마스킹하는 출력 필터"""
+    PII_PATTERNS = {
+        "주민등록번호": r"\d{6}[-\s]?[1-4]\d{6}",
+        "전화번호": r"01[016789][-\s]?\d{3,4}[-\s]?\d{4}",
+        "이메일": r"[\w.+-]+@[\w-]+\.[\w.]+",
+    }
+
+    def filter_output(self, text):
+        found = []
+        for label, pattern in self.PII_PATTERNS.items():
+            if re.search(pattern, text):
+                found.append(label)
+                text = re.sub(pattern, f"[{label} 마스킹]", text)
+        return text, found
 
 class LLMSecurityGateway:
- """ Preprocessing -> LLM -> Post-processing Integrated Pipeline"""
- def process(self, user_input, llm_fn):
- if PromptInjectionDefender().check(user_input):
- return "Security Policy Violation."
+    """입력 전처리 -> LLM 호출 -> 출력 후처리 통합 파이프라인"""
+    def process(self, user_input, llm_fn):
+        if PromptInjectionDefender().check(user_input):
+            return "보안 정책 위반이 탐지되었습니다."
 
- response = llm_fn(user_input)
- # (PII) Filtering
- filtered, _ = OutputFilter().filter_output(response)
- return filtered
+        response = llm_fn(user_input)
+        # 응답 내 개인정보(PII) 필터링
+        filtered, _ = OutputFilter().filter_output(response)
+        return filtered
 \end{lstlisting}
 
 \paragraph{다계층 프롬프트 방어 아키텍처}
@@ -323,102 +349,112 @@ class LLMSecurityGateway:
 RAG(Retrieval-Augmented Generation) 아키텍처의 확산과 함께 새로운 보안 위협이 등장하고 있다. \textbf{벡터 DB 중독(Vector DB Poisoning)}은 검색 대상 문서 저장소에 악의적 콘텐츠를 주입하여 LLM의 응답을 조작하는 공격이다. 공격자가 조직의 지식 베이스에 접근 권한을 확보한 경우, 정상 문서처럼 보이지만 악성 지시문을 포함하는 문서를 삽입할 수 있다. 이 문서가 사용자 질의와 높은 유사도로 검색되면, LLM은 악성 지시문을 컨텍스트로 수용하여 의도치 않은 행동을 수행한다. \textbf{컨텍스트 인젝션(Context Injection)}은 검색된 문서 내에 은닉된 지시문이 시스템 프롬프트를 무력화하는 공격으로, 간접 프롬프트 인젝션의 대표적 변형이다. 이에 대한 방어로는 문서 출처의 신뢰도 평가(provenance verification), 검색 결과에 대한 별도의 안전성 스캐닝, 컨텍스트와 지시문 간의 명시적 구분자(delimiter) 적용, 그리고 검색된 문서의 권한 수준에 따른 응답 범위 제한 등이 있다. 특히 에이전트 시스템에서 RAG를 통해 외부 데이터를 참조하는 경우, 검색된 컨텍스트가 에이전트의 도구 호출(tool call) 권한에 영향을 미치지 않도록 엄격한 권한 격리가 필요하다 \cite{bommasani2021opportunities}.
 이는 13장에서 다룬 에이전트 아키텍처의 거버넌스 원칙과도 직결되며, 데이터 흐름과 제어 흐름의 명확한 분리가 RAG 보안의 근본적 해법이 된다.
 
-\begin{lstlisting}[language=Python, caption={Multi-Layer LLM Defense Pipeline}, label={lst:multi_layer_defense}]
+\begin{lstlisting}[language=Python, caption={다층 LLM 방어 파이프라인}, label={lst:multi_layer_defense}]
 import re
 from dataclasses import dataclass, field
 from typing import List, Callable, Tuple, Optional
 from enum import Enum
 
 class ThreatLevel(Enum):
- SAFE = "safe"
- SUSPICIOUS = "suspicious"
- BLOCKED = "blocked"
+    SAFE = "safe"
+    SUSPICIOUS = "suspicious"
+    BLOCKED = "blocked"
 
 @dataclass
 class SecurityCheckResult:
- level: ThreatLevel
- layer: str
- detail: str
+    level: ThreatLevel
+    layer: str
+    detail: str
 
 class MultiLayerLLMDefense:
- """Defense-in-Depth Pipeline for LLM Security"""
+    """심층 방어(Defense-in-Depth) 원칙을 적용한 다층 LLM 보안 파이프라인"""
 
- def __init__(self, classifier_fn, llm_fn, policy_checker_fn):
- self.pattern_filter = PromptInjectionDefender()
- self.classifier_fn = classifier_fn  # semantic intent classifier
- self.llm_fn = llm_fn
- self.policy_checker_fn = policy_checker_fn
- self.session_tracker = {}
+    def __init__(self, classifier_fn, llm_fn, policy_checker_fn):
+        self.pattern_filter = PromptInjectionDefender()
+        self.classifier_fn = classifier_fn  # 의미 기반 의도 분류기
+        self.llm_fn = llm_fn
+        self.policy_checker_fn = policy_checker_fn
+        self.session_tracker = {}
 
- def process(self, user_id: str, user_input: str,
- context_docs: Optional[List[str]] = None) -> Tuple[str, List[SecurityCheckResult]]:
- checks = []
+    def process(self, user_id: str, user_input: str,
+                context_docs: Optional[List[str]] = None
+                ) -> Tuple[str, List[SecurityCheckResult]]:
+        checks = []
 
- # Layer 1: Static Pattern Filtering with Input Normalization
- normalized = self._normalize_input(user_input)
- if self.pattern_filter.check(normalized):
- checks.append(SecurityCheckResult(ThreatLevel.BLOCKED, "L1_pattern", "Known injection pattern"))
- return "Security policy violation detected.", checks
- checks.append(SecurityCheckResult(ThreatLevel.SAFE, "L1_pattern", "Passed"))
+        # 1계층: 입력 정규화 후 정적 패턴 필터링
+        normalized = self._normalize_input(user_input)
+        if self.pattern_filter.check(normalized):
+            checks.append(SecurityCheckResult(
+                ThreatLevel.BLOCKED, "L1_pattern", "Known injection pattern"))
+            return "Security policy violation detected.", checks
+        checks.append(SecurityCheckResult(
+            ThreatLevel.SAFE, "L1_pattern", "Passed"))
 
- # Layer 2: Semantic Intent Analysis
- intent_score = self.classifier_fn(normalized)
- if intent_score > 0.85:
- checks.append(SecurityCheckResult(ThreatLevel.BLOCKED, "L2_semantic", f"score={intent_score:.2f}"))
- return "Request flagged by security analysis.", checks
- checks.append(SecurityCheckResult(ThreatLevel.SAFE, "L2_semantic", f"score={intent_score:.2f}"))
+        # 2계층: 의미 기반 의도 분석
+        intent_score = self.classifier_fn(normalized)
+        if intent_score > 0.85:
+            checks.append(SecurityCheckResult(
+                ThreatLevel.BLOCKED, "L2_semantic", f"score={intent_score:.2f}"))
+            return "Request flagged by security analysis.", checks
+        checks.append(SecurityCheckResult(
+            ThreatLevel.SAFE, "L2_semantic", f"score={intent_score:.2f}"))
 
- # Context Document Safety Check (for RAG)
- if context_docs:
- for i, doc in enumerate(context_docs):
- if self.pattern_filter.check(doc):
- checks.append(SecurityCheckResult(
- ThreatLevel.BLOCKED, "L2_context", f"Malicious content in doc[{i}]"))
- context_docs[i] = "[REDACTED: Security policy violation]"
+        # 컨텍스트 문서 안전성 점검 (RAG 대비)
+        if context_docs:
+            for i, doc in enumerate(context_docs):
+                if self.pattern_filter.check(doc):
+                    checks.append(SecurityCheckResult(
+                        ThreatLevel.BLOCKED, "L2_context",
+                        f"Malicious content in doc[{i}]"))
+                    context_docs[i] = "[REDACTED: Security policy violation]"
 
- # LLM Inference
- full_prompt = self._build_prompt(normalized, context_docs)
- response = self.llm_fn(full_prompt)
+        # LLM 추론
+        full_prompt = self._build_prompt(normalized, context_docs)
+        response = self.llm_fn(full_prompt)
 
- # Layer 3: Output Validation and Guardrails
- policy_result = self.policy_checker_fn(response)
- if not policy_result["safe"]:
- checks.append(SecurityCheckResult(ThreatLevel.BLOCKED, "L3_output", policy_result["reason"]))
- return "Response withheld due to policy violation.", checks
- checks.append(SecurityCheckResult(ThreatLevel.SAFE, "L3_output", "Passed"))
+        # 3계층: 출력 검증 및 가드레일
+        policy_result = self.policy_checker_fn(response)
+        if not policy_result["safe"]:
+            checks.append(SecurityCheckResult(
+                ThreatLevel.BLOCKED, "L3_output", policy_result["reason"]))
+            return "Response withheld due to policy violation.", checks
+        checks.append(SecurityCheckResult(
+            ThreatLevel.SAFE, "L3_output", "Passed"))
 
- # Layer 4: Session-Level Anomaly Tracking
- self._update_session(user_id, intent_score)
- if self._is_session_anomalous(user_id):
- checks.append(SecurityCheckResult(ThreatLevel.SUSPICIOUS, "L4_session", "Anomalous pattern"))
+        # 4계층: 세션 수준 이상 행위 추적
+        self._update_session(user_id, intent_score)
+        if self._is_session_anomalous(user_id):
+            checks.append(SecurityCheckResult(
+                ThreatLevel.SUSPICIOUS, "L4_session", "Anomalous pattern"))
 
- return response, checks
+        return response, checks
 
- def _normalize_input(self, text: str) -> str:
- import unicodedata
- text = unicodedata.normalize("NFKC", text)
- text = text.encode("ascii", "ignore").decode("ascii", errors="replace")
- return text.strip()
+    def _normalize_input(self, text: str) -> str:
+        import unicodedata
+        text = unicodedata.normalize("NFKC", text)
+        text = text.encode("ascii", "ignore").decode("ascii", errors="replace")
+        return text.strip()
 
- def _build_prompt(self, user_input, context_docs):
- if context_docs:
- context = "\n---\n".join(context_docs)
- return f"[CONTEXT]\n{context}\n[END CONTEXT]\n\n[USER QUERY]\n{user_input}"
- return user_input
+    def _build_prompt(self, user_input, context_docs):
+        if context_docs:
+            context = "\n---\n".join(context_docs)
+            return (f"[CONTEXT]\n{context}\n[END CONTEXT]\n\n"
+                    f"[USER QUERY]\n{user_input}")
+        return user_input
 
- def _update_session(self, user_id, score):
- if user_id not in self.session_tracker:
- self.session_tracker[user_id] = []
- self.session_tracker[user_id].append(score)
- # Keep last 20 interactions
- self.session_tracker[user_id] = self.session_tracker[user_id][-20:]
+    def _update_session(self, user_id, score):
+        if user_id not in self.session_tracker:
+            self.session_tracker[user_id] = []
+        self.session_tracker[user_id].append(score)
+        # 최근 20회 상호작용만 유지
+        self.session_tracker[user_id] = self.session_tracker[user_id][-20:]
 
- def _is_session_anomalous(self, user_id) -> bool:
- scores = self.session_tracker.get(user_id, [])
- if len(scores) < 5:
- return False
- recent_avg = sum(scores[-5:]) / 5
- return recent_avg > 0.5  # Sustained suspicious activity
+    def _is_session_anomalous(self, user_id) -> bool:
+        scores = self.session_tracker.get(user_id, [])
+        if len(scores) < 5:
+            return False
+        recent_avg = sum(scores[-5:]) / 5
+        return recent_avg > 0.5  # 의심 행위가 지속되는 경우
 \end{lstlisting}
 
 \paragraph{레드팀 테스팅}
@@ -473,7 +509,7 @@ $\delta$는 이 보장이 실패할 확률의 상한으로,
     \item \textbf{지수 메커니즘(Exponential Mechanism)}: 비수치적(categorical) 출력에 적합하다. 각 후보 출력 $r$에 대해 유용성 점수(utility score) $u(D, r)$에 비례하는 확률 $\propto \exp(\epsilon \cdot u(D,r) / 2\Delta u)$로 출력을 선택한다. 추천 시스템이나 경매에서의 프라이버시 보호에 활용된다.
 \end{itemize}
 
-\begin{lstlisting}[language=Python, caption={Differential Privacy Training based on DP-SGD (using Opacus)}, label={lst:dp_sgd}]
+\begin{lstlisting}[language=Python, caption={DP-SGD 기반 차등 프라이버시 학습 (Opacus 활용)}, label={lst:dp_sgd}]
 from opacus import PrivacyEngine
 
 def train_with_dp(model, train_loader, optimizer, epochs, target_epsilon, target_delta):
@@ -532,7 +568,7 @@ def train_with_dp(model, train_loader, optimizer, epochs, target_epsilon, target
 
 연합 학습은 데이터를 반출하지 않고 모델 가중치만 서버로 전송하여 집계하는 분산 학습 방식이다. 데이터 주권(data sovereignty)을 유지하면서도 다수 기관의 데이터를 활용한 공동 모델 학습을 가능하게 한다. Google이 스마트폰 키보드 예측에 연합 학습을 최초로 대규모 적용한 이래, 의료, 금융, 제조 등 데이터 반출이 법적으로 제한되는 산업 분야에서 핵심 기술로 자리 잡고 있다. McMahan 등이 제안한 \textbf{FedAvg(Federated Averaging)} 알고리즘은 각 클라이언트가 로컬 SGD를 수행한 후 서버에서 가중 평균으로 집계하는 방식으로, 연합 학습의 사실상 표준 프로토콜이다.
 
-\begin{lstlisting}[language=Python, caption={Federated Learning Aggregation based on FedAvg Algorithm}, label={lst:fedavg}]
+\begin{lstlisting}[language=Python, caption={FedAvg 알고리즘 기반 연합 학습 집계}, label={lst:fedavg}]
 class FedAvgAggregation:
     """weighted average based local model aggregation"""
     def aggregate(self, global_model, client_updates):
@@ -580,7 +616,7 @@ class FedAvgAggregation:
 
 Flower(flwr)는 연합 학습의 프로덕션 배포를 위한 표준 프레임워크로, gRPC 기반 통신, 보안 집계, 이기종 클라이언트 지원 등을 제공한다.
 
-\begin{lstlisting}[language=Python, caption={Federated Learning Client Implementation based on Flower Framework}, label={lst:flower_client}]
+\begin{lstlisting}[language=Python, caption={Flower 프레임워크 기반 연합 학습 클라이언트 구현}, label={lst:flower_client}]
 import flwr as fl
 from flwr.client import NumPyClient
 
@@ -689,7 +725,7 @@ GDPR 제17조의 삭제권(Right to Erasure)과 한국 개인정보보호법의 
 
 SISA가 정확한 언러닝(Exact Unlearning)을 보장하는 반면, 대규모 모델에서는 근사 언러닝(Approximate Unlearning)이 더 실용적일 수 있다. 특히 수십억 파라미터를 가진 대규모 언어 모델(LLM)이나 복잡한 딥러닝 모델에서는 전체 재학습의 계산 비용이 수백만 원에서 수천만 원에 달할 수 있으므로, 근사적 방법의 경제적 이점이 매우 크다. 그래디언트 기반 근사 제거 기법은 삭제 대상 데이터에 대한 영향함수(Influence Function)를 활용하여, 전체 재학습 없이 모델 파라미터를 조정한다.
 
-\begin{lstlisting}[language=Python, caption={Gradient-based Approximate Machine Unlearning}, label={lst:approx_unlearn}]
+\begin{lstlisting}[language=Python, caption={그래디언트 기반 근사 머신 언러닝}, label={lst:approx_unlearn}]
 import torch
 
 class ApproximateUnlearner:
@@ -811,7 +847,7 @@ K-Bank가 통신사 및 유통사 데이터와 결합하여 신용평가 모델�
 \end{tabularx}
 \end{table}
 
-\begin{lstlisting}[language=Python, caption={DP-Synthetic Data Generation using CTGAN with Differential Privacy}, label={lst:dp_synthetic}]
+\begin{lstlisting}[language=Python, caption={CTGAN 기반 차등 프라이버시 합성 데이터 생성}, label={lst:dp_synthetic}]
 from sdv.single_table import CTGANSynthesizer
 from sdv.metadata import SingleTableMetadata
 
@@ -853,7 +889,7 @@ class DPSyntheticDataGenerator:
 대학병원 A가 보유한 500건의 희귀 심장부정맥 ECG 데이터를 활용하여 합성 데이터 5,000건을 생성하고, 이를 외부 연구 기관과 공유하는 시나리오이다.
 \textbf{생성 파이프라인}: 1) 원본 ECG 데이터에 대해 DP-CTGAN($\epsilon=2.0$)으로 합성 데이터 생성, 2) 통계적 충실도 평가(원본과 합성 데이터의 분포 유사도 KS-test), 3) DCR 분석으로 프라이버시 리스크 정량 평가(DCR 비율 $> 0.95$ 목표), 4) IRB 면제 확인 후 외부 공유.
 \textbf{기대 효과}: 기존 6개월 이상 소요되던 IRB 심의 및 데이터 이전 절차를 2--4주로 단축하면서도, 합성 데이터로 학습한 모델이 원본 데이터 학습 모델 대비 92--95\% 수준의 성능을 달성할 수 있다 \cite{price2019privacy}.
-\textbf{주의사항}: 합성 데이터 생성 모델 자체가 프라이버시 리스크을 내포하므로, 생성 모델의 접근 제어와 모델 카드(Model Card) 작성이 필수적이다. 또한 합성 데이터의 품질 보고서(충실도, 유용성, 프라이버시 메트릭)를 생성하여 데이터 이용자에게 제공해야 한다.
+\textbf{주의사항}: 합성 데이터 생성 모델 자체가 프라이버시 리스크를 내포하므로, 생성 모델의 접근 제어와 모델 카드(Model Card) 작성이 필수적이다. 또한 합성 데이터의 품질 보고서(충실도, 유용성, 프라이버시 메트릭)를 생성하여 데이터 이용자에게 제공해야 한다.
 \end{practicaltool}
 
 %----------------------------------------------------------
@@ -917,7 +953,7 @@ ABAC 정책은 네 가지 속성 범주의 조합으로 접근 결정을 내린�
 
 다음 코드는 시간 기반 접근 제어, 인증 검증, 감사 로깅을 통합한 ABAC 엔진이다.
 
-\begin{lstlisting}[language=Python, caption={Hybrid RBAC/ABAC Engine for AI Asset Access Control}, label={lst:abac_engine_v2}]
+\begin{lstlisting}[language=Python, caption={AI 자산 접근 제어를 위한 RBAC/ABAC 하이브리드 엔진}, label={lst:abac_engine_v2}]
 from dataclasses import dataclass, field
 from datetime import datetime
 from enum import Enum
@@ -1051,7 +1087,7 @@ AI API의 인증은 \textbf{OAuth 2.0 + JWT(JSON Web Token)} 기반으로 설계
 
 AI API의 감사 로그는 전통적 웹 서비스 로깅보다 상세한 정보를 기록해야 한다. 최소한 다음 항목을 포함한다: (1) \textbf{누가}---호출자 ID, 역할, 부서, (2) \textbf{어떤 모델을}---모델 ID, 버전, 엔드포인트, (3) \textbf{어떤 입력으로}---요청 해시(원문은 암호화 저장), 토큰 수, (4) \textbf{어떤 출력을}---응답 해시, 생성 토큰 수, 지연 시간, (5) \textbf{언제}---타임스탬프(밀리초 정밀도), (6) \textbf{어디서}---소스 IP, 디바이스 정보, 지역.
 
-\begin{lstlisting}[language=Python, caption={API Governance Middleware with Rate Limiting and Content Filtering}, label={lst:api_governance}]
+\begin{lstlisting}[language=Python, caption={속도 제한과 콘텐츠 필터링을 포함한 API 거버넌스 미들웨어}, label={lst:api_governance}]
 import time, hashlib, re
 from dataclasses import dataclass
 from typing import Dict, Tuple
@@ -1082,7 +1118,7 @@ class AIAPIGovernanceMiddleware:
             return False, "Daily token quota exhausted"
         # Step 3: Input content filtering (PII detection)
         if self._detect_pii(request.get("prompt", "")):
-            self._log_security_event(request, "PII_DETECTED")
+            self._log_security_event("PII_DETECTED", {"request": request})
             return False, "PII detected in request payload"
         # Step 4: Audit logging
         self._log_api_call(request, "APPROVED")
@@ -1115,6 +1151,10 @@ class AIAPIGovernanceMiddleware:
             "request_hash": hashlib.sha256(
                 request.get("prompt", "").encode()).hexdigest(),
             "status": status}  # send to Elasticsearch in production
+
+    def _log_security_event(self, event_type: str, details: dict):
+        import logging
+        logging.warning(f"Security event [{event_type}]: {details}")
 \end{lstlisting}
 
 \paragraph{토큰 기반 비용 관리}
@@ -1167,7 +1207,7 @@ MLOps 파이프라인의 각 단계(수집, 전처리, 학습, 검증, 배포, �
 
 각 파이프라인 단계에는 전용 서비스 계정(Service Account)을 할당한다. 공유 계정 사용은 감사 추적을 불가능하게 만들므로 엄격히 금지한다. 서비스 계정 명명 규칙은 \texttt{svc-<project>-<stage>-<env>} 형식을 따르며, 예를 들어 \texttt{svc-fraud-detection-training-prod}는 사기 탐지 프로젝트의 프로덕션 학습 단계 전용 계정이다.
 
-\begin{lstlisting}[language=Python, caption={IAM Policy Configuration for ML Pipeline Stages}, label={lst:iam_mlops}]
+\begin{lstlisting}[language=Python, caption={ML 파이프라인 단계별 IAM 정책 구성}, label={lst:iam_mlops}]
 ML_PIPELINE_IAM_POLICIES = {
     "training_stage": {
         "service_account": "svc-project-training-prod",

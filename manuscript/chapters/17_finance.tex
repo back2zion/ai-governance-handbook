@@ -70,7 +70,7 @@
 
 이 조항은 EU GDPR 제22조의 '자동화된 의사결정에 대한 설명 요구권'과 유사하나, 금융 영역에 특화되어 있다. 실무적으로 이는 모든 신용평가 AI 시스템이 개별 고객에게 '왜 이러한 평가를 받았는지'를 설명할 수 있어야 함을 의미한다.
 
-\begin{lstlisting}[language=Python, caption={Compliance with Article 36-2: SHAP-based Automated Assessment Explanation System}, label={lst:credit_explain}]
+\begin{lstlisting}[language=Python, caption={신용정보법 제36조의2 대응: SHAP 기반 자동화평가 설명 시스템}, label={lst:credit_explain}]
 import shap
 import numpy as np
 import pandas as pd
@@ -79,30 +79,34 @@ from datetime import datetime
 
 @dataclass
 class CreditExplanation:
- customer_id: str; score: int; decision: str
- positive_factors: list; negative_factors: list
- counterfactual: str = ""
+    customer_id: str
+    score: int
+    decision: str
+    positive_factors: list
+    negative_factors: list
+    counterfactual: str = ""
 
 class CreditExplanationService:
- """Compliance service for Article 36-2 of the Credit Information Act"""
- def __init__(self, model, feature_names):
- self.explainer = shap.TreeExplainer(model)
- self.feature_names = feature_names
+    """신용정보법 제36조의2(자동화평가 설명 요구권) 대응 서비스"""
+    def __init__(self, model, feature_names):
+        self.explainer = shap.TreeExplainer(model)
+        self.feature_names = feature_names
 
- def explain_to_customer(self, customer_id, x_input, score, decision):
- # Calculate SHAP values
- shap_values = self.explainer.shap_values(x_input)
+    def explain_to_customer(self, customer_id, x_input, score, decision):
+        # SHAP 값 계산
+        shap_values = self.explainer.shap_values(x_input)
 
- # Extract top features (converted to customer-friendly terms)
- factors = sorted(zip(self.feature_names, shap_values), key=lambda x: abs(x[1]), reverse=True)
- pos = [f[0] for f in factors if f[1] > 0][:3]
- neg = [f[0] for f in factors if f[1] < 0][:3]
+        # 영향도 상위 요인 추출 (고객 친화적 용어로 변환)
+        factors = sorted(zip(self.feature_names, shap_values),
+                         key=lambda x: abs(x[1]), reverse=True)
+        pos = [f[0] for f in factors if f[1] > 0][:3]
+        neg = [f[0] for f in factors if f[1] < 0][:3]
 
- return CreditExplanation(
- customer_id=customer_id, score=score, decision=decision,
- positive_factors=pos, negative_factors=neg,
- counterfactual="Reducing your debt-to-income ratio by 5% will increase approval probability."
- )
+        return CreditExplanation(
+            customer_id=customer_id, score=score, decision=decision,
+            positive_factors=pos, negative_factors=neg,
+            counterfactual="부채비율(DTI)을 5%p 낮추면 승인 확률이 높아집니다."
+        )
 \end{lstlisting}
 
 \paragraph{한국 AI 기본법과 금융 AI의 교차}
@@ -167,7 +171,7 @@ SR 11-7은 모델 리스크를 체계적으로 관리하기 위한 4단계 라�
 
 \textbf{3단계: 벤치마킹(Benchmarking)}은 챌린저 모델(Challenger Model)과의 비교를 통해 현행 모델의 상대적 우위를 확인한다. 단순 모델(로지스틱 회귀)부터 대안 ML 모델까지 다양한 비교 대상을 설정한다.
 
-\begin{lstlisting}[language=Python, caption={SR 11-7 Model Validation Three-Stage Framework Implementation}, label={lst:sr117_validation}]
+\begin{lstlisting}[language=Python, caption={SR 11-7 모델 검증 3단계 프레임워크 구현}, label={lst:sr117_validation}]
 import numpy as np
 import pandas as pd
 from dataclasses import dataclass, field
@@ -363,7 +367,7 @@ EU AI Act는 금융 분야 AI를 '고위험(High-risk)'으로 분류한다. 특�
 \subsection{금융 AI의 설명가능성 요구사항}
 \label{sec:17.1.3}
 
-금융 AI에서 설명가능성은 단순한 기술적 선택이 아닌 법적 의무이다. 설명가능성의 수준은 의사결정 중대성 고객 영향도에 따라 차등 적용되어야 한다(표 \ref{tab:17_3}).
+금융 AI에서 설명가능성은 단순한 기술적 선택이 아닌 법적 의무이다. 설명가능성의 수준은 의사결정 중대성과 고객 영향도에 따라 차등 적용되어야 한다(표 \ref{tab:17_3}).
 
 \begin{table}[htbp]
 \centering
@@ -385,7 +389,7 @@ EU AI Act는 금융 분야 AI를 '고위험(High-risk)'으로 분류한다. 특�
 \subsection{금융 클라우드와 망분리 거버넌스}
 \label{sec:17.1.4}
 
-금융권 AI 도입의 가장 실질적인 장벽은 \textbf{망분리(Network Separation)} 규제이다. 혁신 금융 서비스의 경우 샌드박스를 통해 망분리 예외를 적용받기도 하지만, 궁극적으로는 데이터 패브릭이나 접근 제어 Gateway를 통해 내부망의 데이터 안전성을 유지하면서 클라우드 기반 AI 리소스를 활용하는 구조적 거버넌스가 필요하다.
+금융권 AI 도입의 가장 실질적인 장벽은 \textbf{망분리(Network Separation)} 규제이다. 혁신 금융 서비스의 경우 샌드박스를 통해 망분리 예외를 적용받기도 하지만, 궁극적으로는 데이터 패브릭이나 접근 제어 게이트웨이를 통해 내부망의 데이터 안전성을 유지하면서 클라우드 기반 AI 리소스를 활용하는 구조적 거버넌스가 필요하다.
 
 \paragraph{데이터 패브릭(Data Fabric) 기반 금융 AI 아키텍처}
 
@@ -407,7 +411,7 @@ EU AI Act는 금융 분야 AI를 '고위험(High-risk)'으로 분류한다. 특�
 \end{tabularx}
 \end{table}
 
-\begin{lstlisting}[language=Python, caption={Financial Data Fabric Gateway: Secure AI Data Access Layer}, label={lst:data_fabric}]
+\begin{lstlisting}[language=Python, caption={금융 데이터 패브릭 게이트웨이: 안전한 AI 데이터 접근 계층}, label={lst:data_fabric}]
 import hashlib
 import json
 from datetime import datetime
@@ -532,28 +536,29 @@ SR 11-7은 모델 리스크를 ``모델 오류 또는 부적절한 사용으로 
 \end{tabularx}
 \end{table}
 
-\begin{lstlisting}[language=Python, caption={PSI-based Model Stability Monitoring}, label={lst:psi_calc}]
+\begin{lstlisting}[language=Python, caption={PSI 기반 모델 안정성 모니터링}, label={lst:psi_calc}]
 def calculate_psi(expected, actual, buckets=10):
- """Calculate PSI (Population Stability Index): retraining needed if >= 0.25"""
- def scale_range(input, min, max):
- return (input - min) / (max - min)
+    """PSI(모집단 안정성 지수) 계산: 0.25 이상이면 재학습 필요"""
+    def scale_range(input, min, max):
+        return (input - min) / (max - min)
 
- expected_percents = np.histogram(expected, buckets)[0] / len(expected)
- actual_percents = np.histogram(actual, buckets)[0] / len(actual)
+    expected_percents = np.histogram(expected, buckets)[0] / len(expected)
+    actual_percents = np.histogram(actual, buckets)[0] / len(actual)
 
- # Prevent zero variance
- expected_percents = np.clip(expected_percents, 0.0001, 1)
- actual_percents = np.clip(actual_percents, 0.0001, 1)
+    # 빈도 0인 구간으로 인한 발산 방지
+    expected_percents = np.clip(expected_percents, 0.0001, 1)
+    actual_percents = np.clip(actual_percents, 0.0001, 1)
 
- psi = np.sum((actual_percents - expected_percents) * np.log(actual_percents / expected_percents))
- return psi
+    psi = np.sum((actual_percents - expected_percents)
+                 * np.log(actual_percents / expected_percents))
+    return psi
 \end{lstlisting}
 
 \paragraph{모델 인벤토리(Model Inventory) 관리}
 
 모델 리스크 관리의 기본 전제는 기관 내 모든 AI 모델의 현황을 파악하는 것이다. 모델 인벤토리는 각 모델의 유형, 사용 목적, 리스크 등급, 검증 이력, 담당자 정보를 체계적으로 관리한다.
 
-\begin{lstlisting}[language=Python, caption={Financial AI Model Inventory Management System}, label={lst:model_inventory}]
+\begin{lstlisting}[language=Python, caption={금융 AI 모델 인벤토리 관리 시스템}, label={lst:model_inventory}]
 from dataclasses import dataclass, field
 from typing import Dict, List, Optional
 from datetime import datetime, timedelta
@@ -658,13 +663,13 @@ class ModelInventoryManager:
 \subsection{공정 대출(Fair Lending)과 AI 편향}
 \label{sec:17.2.2}
 
-금융 AI에서 공리성(공정성)은 법적 의무이다. 제6장(6.2절)에서 소개한 \textbf{Fairlearn}과 같은 기술적 도구를 활용하여, 인구통계적 동등성(인구통계학적 공정성(DP))이나 균등 기회(Equal Opportunity) 지표를 정기적으로 점검해야 한다. 특히 '거주 지역'처럼 보호 속성과 상관관계가 높은 \textbf{대리 변수(Proxy Variable)}에 대한 철저한 배제가 요구된다.
+금융 AI에서 공정성(Fairness)은 법적 의무이다. 제6장(6.2절)에서 소개한 \textbf{Fairlearn}과 같은 기술적 도구를 활용하여, 인구통계적 동등성(Demographic Parity)이나 균등 기회(Equal Opportunity) 지표를 정기적으로 점검해야 한다. 특히 '거주 지역'처럼 보호 속성과 상관관계가 높은 \textbf{대리 변수(Proxy Variable)}에 대한 철저한 배제가 요구된다.
 
 \paragraph{신용평가 AI 공정성 검증 상세}
 
 신용평가 모델의 공정성 검증은 단순 지표 확인을 넘어 체계적인 파이프라인(Pipeline)으로 구성되어야 한다. 아래는 Fairlearn 기반의 신용평가 공정성 검증 코드이다.
 
-\begin{lstlisting}[language=Python, caption={Credit Scoring Fairness Validation with Fairlearn}, label={lst:fairlearn_credit}]
+\begin{lstlisting}[language=Python, caption={Fairlearn 기반 신용평가 공정성 검증}, label={lst:fairlearn_credit}]
 import numpy as np
 import pandas as pd
 from fairlearn.metrics import (
@@ -783,7 +788,8 @@ class CreditFairnessValidator:
 
 FDS는 극심한 클래스 불균형과 오탐/미탐의 비대칭적 비용 구조를 가진다. 미탐(False Negative)은 실제 손실을 초래하므로 비용이 훨씬 크다. 이를 위해 \textbf{비용 민감 학습(Cost-sensitive Learning)}을 적용하여 손실 함수에서 미탐에 더 높은 가중치를 부여한다.
 
-\begin{lstlisting}[language=Python, caption={Cost-sensitive Learning for FDS Recall}, label={lst:cost_sensitive}]
+\begin{lstlisting}[language=Python, caption={FDS 재현율 향상을 위한 비용 민감 학습}, label={lst:cost_sensitive}]
+import torch
 import torch.nn as nn
 
 class WeightedFDSLoss(nn.Module):
@@ -821,7 +827,7 @@ class WeightedFDSLoss(nn.Module):
 \end{tabularx}
 \end{table}
 
-\begin{lstlisting}[language=Python, caption={FDS Real-time Detection Architecture: Multi-layer Fraud Scoring Pipeline}, label={lst:fds_realtime}]
+\begin{lstlisting}[language=Python, caption={FDS 실시간 탐지 아키텍처: 다층 사기 스코어링 파이프라인}, label={lst:fds_realtime}]
 import time
 import numpy as np
 from dataclasses import dataclass, field
@@ -968,7 +974,7 @@ class RealTimeFDSPipeline:
 \end{tabularx}
 \end{table}
 
-\begin{lstlisting}[language=Python, caption={Robo-Advisor Suitability Validation Framework}, label={lst:robo_suitability}]
+\begin{lstlisting}[language=Python, caption={로보어드바이저 적합성 검증 프레임워크}, label={lst:robo_suitability}]
 import numpy as np
 import pandas as pd
 from dataclasses import dataclass
@@ -1192,7 +1198,7 @@ NLP 기반 규정 해석 & 규제 변경의 자동 영향 분석 & 규제 변경
 \end{tabularx}
 \end{table}
 
-\begin{lstlisting}[language=Python, caption={Three Lines of Defense Model Implementation for Financial AI}, label={lst:three_lines}]
+\begin{lstlisting}[language=Python, caption={금융 AI 3선 방어 모델 구현}, label={lst:three_lines}]
 from dataclasses import dataclass, field
 from typing import Dict, List, Optional
 from datetime import datetime

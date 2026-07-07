@@ -7,7 +7,7 @@
 
 제조 및 산업 현장의 AI는\cite{li2023trustworthy} 다른 어떤 영역보다 \textbf{물리적 안전}과 직결된다. 금융 AI의 오류가 경제적 손실을 야기한다면, 산업 AI의 오류는 작업자의 생명과 신체에 직접적 위협을 가할 수 있다. 이러한 특수성으로 인해 산업 AI 거버넌스는 \textbf{기능안전(Functional Safety)} 개념을 핵심 축으로 삼아야 한다.
 
-산업 AI의 또 다른 특수성은 \textbf{OT(Operational Technology)}와 \textbf{IT(Information Technology)}의 융합 환경에서 작동한다는 점이다. 전통적으로 폐쇄망에서 운영되던 제어 시스템이 AI 도입과 함께 IT 네트워크와 연결되면서, 사이버 보안 위협이 물리적 안전 위협\cite{lee2018cyber}으로 전이될 수 있는 Risk가 등장했다.
+산업 AI의 또 다른 특수성은 \textbf{OT(Operational Technology)}와 \textbf{IT(Information Technology)}의 융합 환경에서 작동한다는 점이다. 전통적으로 폐쇄망에서 운영되던 제어 시스템이 AI 도입과 함께 IT 네트워크와 연결되면서, 사이버 보안 위협이 물리적 안전 위협\cite{lee2018cyber}으로 전이될 수 있는 리스크가 등장했다.
 
 본 장에서는 산업 AI의 특수성을 분석하고, IEC 61508, ISO 13849, UL 4600 등 기능안전 표준의 AI 적용 방안을 제시하며, 예지보전\cite{wuest2016machine}, 품질검사, 자율로봇, 디지털 트윈\cite{tao2018digital}, 해양/조선 등 주요 산업 AI\cite{wang2018towards} 응용 영역의 거버넌스 사례를 심층적으로 다룬다.
 
@@ -40,23 +40,23 @@
 
 IEC 61508은 시스템의 안전 무결성을 \textbf{SIL 1~4}로 분류한다 \cite{iec61508}. AI 모델은 본질적으로 통계적 불투명성을 가지므로\cite{arrieta2020explainable}, 산업 AI 거버넌스는 AI를 직접 제어가 아닌 \textbf{보조/감시(Advisory)} 역할로 한정하고, 하위 계층에 검증된 하드웨어 안전 장치를 두는 \textbf{다층 방어(Defense in Depth)} 전략을 취한다.
 
-\begin{lstlisting}[language=Python, caption={Industrial AI Safety Integrity (SIL) Assessment and ODD Constraint Logic}, label={lst:sil_eval}]
+\begin{lstlisting}[language=Python, caption={산업 AI 안전 무결성(SIL) 평가 및 ODD 제약 로직}, label={lst:sil_eval}]
 class IndustrialAISafetyAssessor:
- """AI Safety Integrity Assessment based on IEC 61508"""
- def __init__(self):
- # Max allowed SIL by AI involvement level (Limited to SIL 1 for direct control)
- self.ai_max_sil = {'direct': 1, 'advisory': 2, 'monitoring': 3}
+    """IEC 61508 기반 AI 안전 무결성(Safety Integrity) 평가"""
+    def __init__(self):
+        # AI 관여 수준별 최대 허용 SIL (직접 제어는 SIL 1로 제한)
+        self.ai_max_sil = {'direct': 1, 'advisory': 2, 'monitoring': 3}
 
- def assess_ai_function(self, involvement, target_sil, diagnostic_coverage):
- max_allowed = self.ai_max_sil.get(involvement, 0)
+    def assess_ai_function(self, involvement, target_sil, diagnostic_coverage):
+        max_allowed = self.ai_max_sil.get(involvement, 0)
 
- if target_sil > max_allowed:
- return "Non-compliant: SIL > 1 not allowed for direct AI control. Hardware interlocking required."
+        if target_sil > max_allowed:
+            return "부적합: AI 직접 제어는 SIL 1 초과 불가. 하드웨어 인터록(Interlocking) 필요."
 
- if diagnostic_coverage < 0.90:
- return "Supplement required: 90%+ diagnostic coverage needed for SIL 2 or higher."
+        if diagnostic_coverage < 0.90:
+            return "보완 필요: SIL 2 이상은 90% 이상의 진단 커버리지가 필요."
 
- return "Compliant: Approval for operation within designed ODD (Operation Design Domain)."
+        return "적합: 설계된 ODD(Operation Design Domain) 내 운영 승인."
 \end{lstlisting}
 
 \subsection{OT-IT 융합과 보안 거버넌스}
@@ -169,7 +169,7 @@ IEC 61508은 본래 결정론적(Deterministic) 시스템을 전제로 설계되
 
 이러한 한계로 인해 현재 산업계의 합의는 \textbf{AI 단독으로 SIL 2 이상의 안전 기능을 수행해서는 안 된다}는 것이다. AI는 보조/감시 역할에 한정하고, 최종 안전 기능은 검증된 하드웨어 인터록(Hardware Interlock)이 담당하는 다층 방어 구조를 채택해야 한다.
 
-\begin{lstlisting}[language=Python, caption={IEC 61508 AI Application Guide: SIL Compliance Assessment Framework}, label={lst:iec61508_guide}]
+\begin{lstlisting}[language=Python, caption={IEC 61508 AI 적용 가이드: SIL 적합성 평가 프레임워크}, label={lst:iec61508_guide}]
 from dataclasses import dataclass, field
 from typing import Dict, List, Optional, Tuple
 from enum import Enum
@@ -410,7 +410,7 @@ ISO/IEC 42001은 AI 경영시스템(AIMS, AI Management System) 인증 표준으
 
 예지보전 AI에서 모델 드리프트는 장비 특성 변화(마모, 교체), 공정 조건 변경, 센서 열화 등 다양한 원인으로 발생한다. 드리프트를 조기에 탐지하고 적절히 대응하는 체계가 필수적이다.
 
-\begin{lstlisting}[language=Python, caption={Predictive Maintenance AI Governance: Drift Detection and Alert System}, label={lst:pdm_drift}]
+\begin{lstlisting}[language=Python, caption={예지보전 AI 거버넌스: 드리프트 탐지 및 경보 체계}, label={lst:pdm_drift}]
 import numpy as np
 import pandas as pd
 from dataclasses import dataclass, field
@@ -638,7 +638,7 @@ AI 모델이 업데이트(재학습)될 때 검사 기준이 변하는 문제를
 
 품질 검사 AI의 모든 판정은 추적 가능(Traceable)해야 한다. 이는 고객 클레임 대응, 리콜 범위 결정, 규제 감사에 필수적이다.
 
-\begin{lstlisting}[language=Python, caption={Quality Inspection AI Governance: Cost Optimization and Traceability Management}, label={lst:quality_gov_full}]
+\begin{lstlisting}[language=Python, caption={품질검사 AI 거버넌스: 비용 최적화 및 추적성 관리}, label={lst:quality_gov_full}]
 from dataclasses import dataclass, field
 from typing import Dict, List, Optional, Tuple, Any
 from enum import Enum
@@ -647,59 +647,59 @@ import numpy as np
 from scipy.optimize import minimize_scalar
 
 class DefectClass(Enum):
- CRITICAL = "Critical" # Impact on safety/function
- MAJOR = "Major" # Potential performance degradation
- MINOR = "Minor" # Appearance defect
- NONE = "None"
+    CRITICAL = "Critical"  # 안전·기능에 영향
+    MAJOR = "Major"        # 성능 저하 가능성
+    MINOR = "Minor"        # 외관 결함
+    NONE = "None"
 
 class InspectionDecision(Enum):
- PASS = "Pass"
- FAIL = "Fail"
- REINSPECT = "Re-inspect"
- HUMAN_REVIEW = "Worker Review"
+    PASS = "Pass"
+    FAIL = "Fail"
+    REINSPECT = "Re-inspect"
+    HUMAN_REVIEW = "Worker Review"
 
 @dataclass
 class QualityCostStructure:
- """Quality Cost Structure"""
- overkill_cost_per_unit: float # Unit rework/scrap cost
- escape_cost_per_unit: float # Unit claim/recall cost
- escape_recall_probability: float # Recall probability
- recall_cost_multiplier: float # Cost multiplier on recall
+    """품질 비용 구조"""
+    overkill_cost_per_unit: float      # 과검출(Overkill) 단위당 재작업·폐기 비용
+    escape_cost_per_unit: float        # 미검출(Escape) 단위당 클레임·리콜 비용
+    escape_recall_probability: float   # 미검출이 리콜로 이어질 확률
+    recall_cost_multiplier: float      # 리콜 발생 시 비용 배수
 
 class VisionAIQualityGovernance:
- """Vision AI Quality Inspection Governance Manager"""
- def __init__(self, cost_structure: QualityCostStructure, threshold=0.5):
- self.cost_structure = cost_structure
- self.current_threshold = threshold
- self.inspection_history = []
+    """비전 AI 품질 검사 거버넌스 관리자"""
+    def __init__(self, cost_structure: QualityCostStructure, threshold=0.5):
+        self.cost_structure = cost_structure
+        self.current_threshold = threshold
+        self.inspection_history = []
 
- def optimize_threshold(self, predictions, true_labels):
- cs = self.cost_structure
- def calculate_total_cost(t):
- y_pred = predictions >= t
- fp = np.sum((y_pred == 1) & (true_labels == 0)) # Overkill
- fn = np.sum((y_pred == 0) & (true_labels == 1)) # Escape
+    def optimize_threshold(self, predictions, true_labels):
+        cs = self.cost_structure
+        def calculate_total_cost(t):
+            y_pred = predictions >= t
+            fp = np.sum((y_pred == 1) & (true_labels == 0))  # 과검출(Overkill)
+            fn = np.sum((y_pred == 0) & (true_labels == 1))  # 미검출(Escape)
 
- overkill_cost = fp * cs.overkill_cost_per_unit
- escape_cost = fn * cs.escape_cost_per_unit * (1 + cs.escape_recall_probability * cs.recall_cost_multiplier)
- return overkill_cost + escape_cost
+            overkill_cost = fp * cs.overkill_cost_per_unit
+            escape_cost = fn * cs.escape_cost_per_unit * (1 + cs.escape_recall_probability * cs.recall_cost_multiplier)
+            return overkill_cost + escape_cost
 
- result = minimize_scalar(calculate_total_cost, bounds=(0.1, 0.9), method='bounded')
- return result.x
+        result = minimize_scalar(calculate_total_cost, bounds=(0.1, 0.9), method='bounded')
+        return result.x
 
- def perform_inspection(self, product_id, prob, defect_class, confidence):
- # Decision logic: based on threshold and confidence
- if prob >= self.current_threshold:
- decision = InspectionDecision.FAIL if confidence > 0.7 else InspectionDecision.HUMAN_REVIEW
- else:
- decision = InspectionDecision.PASS
+    def perform_inspection(self, product_id, prob, defect_class, confidence):
+        # 판정 로직: 임계값과 신뢰도 기반
+        if prob >= self.current_threshold:
+            decision = InspectionDecision.FAIL if confidence > 0.7 else InspectionDecision.HUMAN_REVIEW
+        else:
+            decision = InspectionDecision.PASS
 
- result = {"product_id": product_id, "decision": decision, "threshold": self.current_threshold}
- self.inspection_history.append(result)
- return decision
+        result = {"product_id": product_id, "decision": decision, "threshold": self.current_threshold}
+        self.inspection_history.append(result)
+        return decision
 \end{lstlisting}
 
-\begin{lstlisting}[language=Python, caption={Quality Inspection Traceability and History Tracking System}, label={lst:quality_trace}]
+\begin{lstlisting}[language=Python, caption={품질검사 추적성 및 이력 관리 시스템}, label={lst:quality_trace}]
 import hashlib
 import json
 from dataclasses import dataclass, field
@@ -907,7 +907,7 @@ AI 예측 & 예지보전, 품질 예측 결과 & RMSE 기준 & 주간 \\
 \end{tabularx}
 \end{table}
 
-\begin{lstlisting}[language=Python, caption={Digital Twin Governance: Virtual-Physical Consistency Validation}, label={lst:dt_validation}]
+\begin{lstlisting}[language=Python, caption={디지털 트윈 거버넌스: 가상-물리 일관성 검증}, label={lst:dt_validation}]
 import numpy as np
 from dataclasses import dataclass, field
 from typing import Dict, List, Optional
@@ -983,7 +983,7 @@ class DigitalTwinGovernance:
     def requires_recalibration(self) -> bool:
         """Determine if digital twin needs recalibration"""
         recent = [c for c in self.check_history
-                 if (datetime.now() - c.timestamp).hours < 24]
+                  if (datetime.now() - c.timestamp).total_seconds() / 3600 < 24]  # timedelta는 .hours 없음 → total_seconds 사용
 
         desync_count = sum(1 for c in recent
                           if c.status in [ConsistencyStatus.DESYNCHRONIZED,

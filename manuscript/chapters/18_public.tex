@@ -39,37 +39,42 @@
 
 \textbf{형평성(Equity)}은 공공 AI의 핵심 요건이다. 민간 AI에서 공정성이 '차별 금지'의 소극적 의미라면, 공공 AI에서 형평성은 '사회적 약자 배려'라는 적극적 의미를 포함한다. 예컨대 복지 수급 자격 심사 AI가 동일한 기준을 적용하더라도, 그 결과가 특정 지역이나 계층에 불리하게 작용한다면 형평성 원칙에 위배된다.
 
-\begin{lstlisting}[language=Python, caption={공공 AI Equity Assessment and Vulnerable Group Impact Analysis Framework}, label={lst:equity_eval}]
+\begin{lstlisting}[language=Python, caption={공공 AI 형평성 평가 및 취약계층 영향 분석 프레임워크}, label={lst:equity_eval}]
 from dataclasses import dataclass
 from enum import Enum
 import pandas as pd
 import numpy as np
 
 class VulnerableGroup(Enum):
- ELDERLY = " "; DISABLED = " "; LOW_INCOME = " "
- RURAL = " "; DIGITAL_VULNERABLE = " "
+    ELDERLY = "고령자"
+    DISABLED = "장애인"
+    LOW_INCOME = "저소득층"
+    RURAL = "농어촌 주민"
+    DIGITAL_VULNERABLE = "디지털 취약계층"
 
 class PublicAIEquityEvaluator:
- """ Equity Assessment : Metric """
- def __init__(self, disparity_threshold=0.15, critical_threshold=0.30):
- self.disparity_threshold = disparity_threshold
- self.critical_threshold = critical_threshold
+    """공공 AI 형평성 평가: 일반 집단 대비 취약계층 성과 격차(Metric) 산출"""
+    def __init__(self, disparity_threshold=0.15, critical_threshold=0.30):
+        self.disparity_threshold = disparity_threshold
+        self.critical_threshold = critical_threshold
 
- def evaluate_equity(self, data, group_col, outcome_col, groups):
- results = []
- general_mask = ~data[group_col].isin([g.value for g in groups])
- general_val = data[general_mask][outcome_col].mean()
+    def evaluate_equity(self, data, group_col, outcome_col, groups):
+        results = []
+        general_mask = ~data[group_col].isin([g.value for g in groups])
+        general_val = data[general_mask][outcome_col].mean()
 
- for group in groups:
- group_val = data[data[group_col] == group.value][outcome_col].mean()
- disparity = (general_val - group_val) / general_val if general_val != 0 else 0
+        for group in groups:
+            group_val = data[data[group_col] == group.value][outcome_col].mean()
+            disparity = (general_val - group_val) / general_val if general_val != 0 else 0
 
- status = " "
- if abs(disparity) > self.critical_threshold: status = " "
- elif abs(disparity) > self.disparity_threshold: status = " "
+            status = "양호"
+            if abs(disparity) > self.critical_threshold:
+                status = "심각"
+            elif abs(disparity) > self.disparity_threshold:
+                status = "주의"
 
- results.append({"group": group.value, "disparity": disparity, "status": status})
- return results
+            results.append({"group": group.value, "disparity": disparity, "status": status})
+        return results
 \end{lstlisting}
 
 \paragraph{공공성 원칙 심화: 해외 실패 사례로부터의 교훈}
@@ -198,16 +203,16 @@ A-levels & 영국 & 학교별 과거 성적 기반 차별 & 알고리즘 사전 
 
 셋째, \textbf{절차적 권리 보장}의 실효성이다. 자동적 처분을 받은 시민에게 의견 제출과 불복 절차가 형식적으로 보장되더라도, AI 시스템의 의사결정 과정을 이해하지 못하면 실질적 권리 행사가 어렵다. 따라서 설명가능성은 절차적 권리의 전제 조건이다.
 
-\begin{lstlisting}[language=Python, caption={Administrative Basic Act Article 20 Compliance Checker for Public AI}, label={lst:admin_compliance}]
+\begin{lstlisting}[language=Python, caption={공공 AI를 위한 행정기본법 제20조 준수 점검기}, label={lst:admin_compliance}]
 from dataclasses import dataclass
 from typing import Dict, List, Optional, Tuple
 from enum import Enum
 from datetime import datetime
 
 class DispositionType(Enum):
-    BOUND = "bound_act"        # (fully automatable)
-    LIMITED_DISCRETION = "limited_discretion"  # (AI-assisted)
-    BROAD_DISCRETION = "broad_discretion"      # (no automation)
+    BOUND = "bound_act"                        # 기속행위 (완전 자동화 가능)
+    LIMITED_DISCRETION = "limited_discretion"  # 제한적 재량행위 (AI 보조 가능)
+    BROAD_DISCRETION = "broad_discretion"      # 광범위한 재량행위 (자동화 불가)
 
 class AutomationLevel(Enum):
     FULL_AUTO = "full_automation"
@@ -514,7 +519,7 @@ TTA의 GS(Good Software) 인증은 전통적 소프트웨어 품질 인증이나
 
 공공 AI 시스템의 도입과 운영 시 체계적인 영향평가를 자동화하는 것은 거버넌스 효율성과 일관성을 높이는 핵심 도구이다.
 
-\begin{lstlisting}[language=Python, caption={Public AI Impact Assessment Automation Tool}, label={lst:public_impact}]
+\begin{lstlisting}[language=Python, caption={공공 AI 영향평가 자동화 도구}, label={lst:public_impact}]
 import json
 import numpy as np
 import pandas as pd
@@ -767,7 +772,7 @@ class PublicAIImpactAssessor:
 \textbf{개인정보 보호}: 상담 내용은 서비스 개선 목적으로만 6개월간 보관하며, 개인 식별 정보는 상담 종료 즉시 삭제한다.
 \end{practicaltool}
 
-\begin{lstlisting}[language=Python, caption={Public Chatbot Governance: Answer Quality and Escalation Management}, label={lst:chatbot_gov}]
+\begin{lstlisting}[language=Python, caption={공공 챗봇 거버넌스: 답변 품질 및 에스컬레이션 관리}, label={lst:chatbot_gov}]
 from dataclasses import dataclass, field
 from typing import Dict, List, Optional
 from datetime import datetime, timedelta
@@ -775,11 +780,11 @@ from enum import Enum
 from collections import defaultdict
 
 class QueryCategory(Enum):
-    FACTUAL_INFO = "factual_info"        # (automatable)
-    PROCEDURE_GUIDE = "procedure_guide"  # (automatable)
-    LEGAL_INTERPRETATION = "legal"       # (escalation required)
-    COMPLAINT = "complaint"              # (escalation required)
-    COMPLEX_CASE = "complex"             # (escalation required)
+    FACTUAL_INFO = "factual_info"        # 사실 정보 (자동화 가능)
+    PROCEDURE_GUIDE = "procedure_guide"  # 절차 안내 (자동화 가능)
+    LEGAL_INTERPRETATION = "legal"       # 법령 해석 (에스컬레이션 필수)
+    COMPLAINT = "complaint"              # 민원·불만 (에스컬레이션 필수)
+    COMPLEX_CASE = "complex"             # 복합 사안 (에스컬레이션 필수)
 
 class AnswerStatus(Enum):
     ACTIVE = "active"
@@ -914,22 +919,23 @@ class PublicChatbotGovernance:
 \textbf{기술적 고도화}: 2026년 기준 엣지 AI를 활용하여 현장에서 사고 30초 내 탐지 및 자동 알림 체계 구축.
 \end{practicaltool}
 
-\begin{lstlisting}[language=Python, caption={ITS AI Surveillance and Safety Governance Management System}, label={lst:its_gov}]
+\begin{lstlisting}[language=Python, caption={ITS AI 관제 및 안전 거버넌스 관리 체계}, label={lst:its_gov}]
 class ITSGovernanceManager:
- """Proper Role Allocation between ITS AI Recommendations and Human Control"""
- def __init__(self):
- self.auto_execute_types = [IncidentType.CONGESTION] # self.critical_types = [IncidentType.ACCIDENT, IncidentType.WRONG_WAY]
+    """ITS AI 권고와 인간 관제사 간의 적절한 역할 분담(Proper Role Allocation) 관리"""
+    def __init__(self):
+        self.auto_execute_types = [IncidentType.CONGESTION]  # 자동 실행 허용 유형
+        self.critical_types = [IncidentType.ACCIDENT, IncidentType.WRONG_WAY]  # 인간 검토 필수 유형
 
- def process_recommendation(self, rec):
- # (Safety-First)
- if rec.incident_type in self.critical_types:
- return {"action": "human_review_required", "urgency": "EMERGENCY"}
+    def process_recommendation(self, rec):
+        # 안전 최우선(Safety-First): 사고·역주행은 반드시 인간 관제사가 검토
+        if rec.incident_type in self.critical_types:
+            return {"action": "human_review_required", "urgency": "EMERGENCY"}
 
- # 95% days (Efficiency)
- if rec.incident_type in self.auto_execute_types and rec.confidence > 0.95:
- return {"action": "auto_execute", "logging": True}
+        # 일상 상황의 95%는 고신뢰 자동 실행으로 효율성(Efficiency) 확보
+        if rec.incident_type in self.auto_execute_types and rec.confidence > 0.95:
+            return {"action": "auto_execute", "logging": True}
 
- return {"action": "human_review_required", "urgency": "NORMAL"}
+        return {"action": "human_review_required", "urgency": "NORMAL"}
 \end{lstlisting}
 
 %----------------------------------------------------------
@@ -1080,7 +1086,7 @@ class ITSGovernanceManager:
 
 공공기관이 현재 AI 거버넌스 성숙도를 자가 진단하기 위한 체크리스트를 제공한다.
 
-\begin{lstlisting}[language=Python, caption={Public AI Governance Maturity Self-Assessment Tool}, label={lst:maturity}]
+\begin{lstlisting}[language=Python, caption={공공 AI 거버넌스 성숙도 자가진단 도구}, label={lst:maturity}]
 from dataclasses import dataclass
 from typing import Dict, List
 from enum import Enum

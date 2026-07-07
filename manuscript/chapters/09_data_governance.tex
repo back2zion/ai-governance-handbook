@@ -919,7 +919,10 @@ class MachineUnlearningManager:
         # 고위험 모델이 포함된 경우 인증된 언러닝 필수
         for model_id in request.affected_models:
             # 모델 리스크 등급 확인 로직
-            pass
+            # 각 영향 모델에 대해 최적 언러닝 방법 선택
+            for model in getattr(self, 'affected_models', []):
+                method = self.available_methods[0] if getattr(self, 'available_methods', []) else 'gradient_ascent'
+                selected_methods.append(method)
 
         # 영향 모델 수와 비용을 고려하여 기법 선택
         if len(request.affected_models) <= 3:

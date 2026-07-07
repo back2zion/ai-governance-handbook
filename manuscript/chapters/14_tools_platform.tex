@@ -124,7 +124,7 @@ AI 거버넌스의 원칙과 프로세스가 아무리 잘 설계되어 있더�
   \item \textbf{총 소유비용(TCO)}: 라이선스, 운영, 커스터마이징, 교육 비용을 종합 산정한다.
 \end{enumerate}
 
-\begin{lstlisting}[language=Python, caption={Integrated Model Registry and Governance Management Class}, label={lst:registry}]
+\begin{lstlisting}[language=Python, caption={모델 레지스트리와 거버넌스 통합 관리 클래스}, label={lst:registry}]
 class ModelRegistry:
     """Central registry for managing model lifecycles
     and governance policies"""
@@ -192,7 +192,7 @@ class ModelRegistry:
 
 다음은 거버넌스 요구사항을 반영한 메타데이터 스키마 예시로, 리스크 분류, 컴플라이언스 상태, 계보 정보를 통합하였다.
 
-\begin{lstlisting}[language=Python, caption={Comprehensive Model Metadata Schema (JSON)}, label={lst:metadata_schema}]
+\begin{lstlisting}[language=Python, caption={모델 메타데이터 스키마(JSON)}, label={lst:metadata_schema}]
 MODEL_METADATA_SCHEMA = {
   # 1. Basic Identification
   "model_id": "mdl-2026-0142",
@@ -444,7 +444,7 @@ Level 4의 완전한 결과 재현성은 GPU 연산의 비결정성(non-determin
 
 다음은 MLflow를 활용하여 거버넌스 메타데이터를 포함한 실험 추적을 구현하는 예시이다:
 
-\begin{lstlisting}[language=Python, caption={MLflow Experiment Tracking with Governance Metadata}, label={lst:mlflow_governance_platform}]
+\begin{lstlisting}[language=Python, caption={거버넌스 메타데이터를 포함한 MLflow 실험 추적}, label={lst:mlflow_governance_platform}]
 import mlflow
 import hashlib
 import subprocess
@@ -544,7 +544,7 @@ ML 실험의 재현성을 확보하기 위해서는 코드뿐 아니라 \textbf{
 
 다음은 DVC를 활용하여 거버넌스 요구사항을 충족하는 데이터 버전 관리 워크플로우의 예시이다:
 
-\begin{lstlisting}[language=Python, caption={DVC-based Data Version Management with Governance Metadata}, label={lst:dvc_governance}]
+\begin{lstlisting}[language=Python, caption={DVC 기반 데이터 버전 관리와 거버넌스 메타데이터}, label={lst:dvc_governance}]
 import subprocess, json, os
 from datetime import datetime
 
@@ -735,7 +735,7 @@ Ground Truth & 불필요 (정상/비정상 명확) & 지연 도착 또는 확보
     \item \textbf{Page-Hinkley Test}: 시계열 데이터의 점진적 변화를 탐지하는 순차적 검정으로, 실시간 스트리밍 환경에 적합하다.
 \end{itemize}
 
-\begin{lstlisting}[language=Python, caption={Comprehensive Drift Detection with Multiple Statistical Tests}, label={lst:drift_detection}]
+\begin{lstlisting}[language=Python, caption={다중 통계 검정 기반 드리프트 탐지}, label={lst:drift_detection}]
 import numpy as np
 from scipy import stats
 from typing import Dict
@@ -921,7 +921,7 @@ ML 관측성 아키텍처는 전통적 소프트웨어 관측성의 세 가지 �
 \end{tabularx}
 \end{table}
 
-\begin{lstlisting}[language=Python, caption={LLM Response Quality Monitor with Cost Tracking}, label={lst:llm_monitor}]
+\begin{lstlisting}[language=Python, caption={LLM 응답 품질·비용 모니터링}, label={lst:llm_monitor}]
 import time
 from dataclasses import dataclass, field
 from typing import List

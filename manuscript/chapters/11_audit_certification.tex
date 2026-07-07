@@ -7,7 +7,7 @@
 
 AI 거버넌스 체계가 구축되었다면, 
 그것이 실제로 작동하고 있는지 검증하는 것이 다음 단계이다. 
-감사(감사)는 거버넌스의 실효성을 확인하고, 
+감사(Audit)는 거버넌스의 실효성을 확인하고, 
 개선점을 발굴하며, 이해관계자에게 신뢰를 제공\cite{toreini2020relationship}하는 핵심 메커니즘이다.
 
 본 장에서는 AI 거버넌스 감사의 유형, 방법론, 수행 절차를 다루고, 인증 제도에 대한 준비 방법\cite{zabala2024state}을 제시한다. 특히 알고리즘의 책임성 공백을 메우기 위한 통합 감사 프레임워크\cite{raji2020closing}와 실무적 감사 기법\cite{raji2019actionable}을 중심으로 실무 지침을 구성한다.
@@ -51,10 +51,10 @@ AI 거버넌스 감사는 다음과 같은 목적을 가진다.
 \toprule
 \textbf{유형} & \textbf{수행 주체} & \textbf{주기} & \textbf{특징} \\
 \midrule
-자가 Check & 
+자가 점검 & 
 시스템 담당자 & 
 분기별 & 
-일상적 Check, 빠른 피드백, 부담 최소화 \\
+일상적 점검, 빠른 피드백, 부담 최소화 \\
 \midrule
 내부 감사 & 
 내부감사팀 또는 거버넌스 조직 & 
@@ -63,7 +63,7 @@ AI 거버넌스 감사는 다음과 같은 목적을 가진다.
 \midrule
 2차 감사 (Second-Party) & 
 고객, 파트너 & 
-계약 based & 
+계약 기반 & 
 비즈니스 관계에서 요구, 신뢰 구축 \\
 \midrule
 외부 감사 (Third-Party) & 
@@ -80,14 +80,14 @@ AI 거버넌스 감사는 다음과 같은 목적을 가진다.
 \end{table}
 
 
-\subsection{감사 Scope}
+\subsection{감사 범위}
 \label{sec:11.1.3}
 
 AI 거버넌스 감사의 범위는 다음 영역을 포함한다.
 
 \begin{table}[htbp]
 \centering
-\caption{AI 거버넌스 감사 Scope}
+\caption{AI 거버넌스 감사 범위}
 \label{tab:audit_scope}
 \begin{tabularx}{\textwidth}{p{3cm}X}
 \toprule
@@ -98,16 +98,16 @@ AI 윤리 정책 존재 및 승인 여부; 정책의 현행화;
 전략과의 정합성 \\
 \midrule
 조직 및 역할 & 
-거버넌스 조직 구성; 역할.책임 명확성; 
-Resource 충분성; 독립성 \\
+거버넌스 조직 구성; 역할·책임 명확성; 
+자원 충분성; 독립성 \\
 \midrule
 프로세스 & 
-개발-배포-운영 프로세스; 승인 Gate; 
-변경 관리; Retire 절차 \\
+개발-배포-운영 프로세스; 승인 게이트; 
+변경 관리; 폐기 절차 \\
 \midrule
 기술 제어 & 
-공정성\cite{bellamy2019ai} 평가; 설명가능한 AI(설명가능한 AI(XAI)) 구현; 모니터링\cite{klaise2021monitoring}; 
-보안; Privacy 보호 \\
+공정성\cite{bellamy2019ai} 평가; 설명가능한 AI(XAI) 구현; 모니터링\cite{klaise2021monitoring}; 
+보안; 프라이버시 보호 \\
 \midrule
 문서화 & 
 모델 카드; 영향평가; 승인 기록; 
@@ -122,7 +122,7 @@ Resource 충분성; 독립성 \\
 구제 메커니즘 \\
 \midrule
 인시던트 관리 & 
-Response 절차; 보고 체계; 
+대응 절차; 보고 체계; 
 재발 방지 조치 \\
 \bottomrule
 \end{tabularx}
@@ -136,217 +136,213 @@ Response 절차; 보고 체계;
 \subsection{감사 계획 수립}
 \label{sec:11.2.1}
 
-\begin{lstlisting}[language=Python, caption={AI Governance Audit Plan Generator}, label={lst:audit_plan_generator}]
-"""
-AI Governance Audit Plan Generator
-"""
-
+\begin{lstlisting}[language=Python, caption={AI 거버넌스 감사 계획 생성기}, label={lst:audit_plan_generator}]
 from dataclasses import dataclass, field
 from typing import Dict, List, Optional
 from datetime import date, timedelta
 from enum import Enum
 
 class AuditType(Enum):
- """Audit Types"""
- SELF_ASSESSMENT = "Self-Assessment"
- INTERNAL = "Internal Audit"
- EXTERNAL = "External Audit"
- REGULATORY = "Regulatory Audit"
+    """감사 유형"""
+    SELF_ASSESSMENT = "Self-Assessment"
+    INTERNAL = "Internal Audit"
+    EXTERNAL = "External Audit"
+    REGULATORY = "Regulatory Audit"
 
 class RiskLevel(Enum):
- """Risk Levels"""
- HIGH = "High Risk"
- MEDIUM = "Medium Risk"
- LOW = "Low Risk"
+    """위험 수준"""
+    HIGH = "High Risk"
+    MEDIUM = "Medium Risk"
+    LOW = "Low Risk"
 
 @dataclass
 class AuditScope:
- """Audit Scope"""
- systems: List[str] # Target System
- domains: List[str] # Audit 
- period: str # Target Period
+    """감사 범위"""
+    systems: List[str]   # 감사 대상 시스템
+    domains: List[str]   # 감사 영역
+    period: str          # 감사 대상 기간
 
 @dataclass
 class AuditPlan:
- """Audit """
- audit_id: str
- audit_name: str
- audit_type: AuditType
- 
- # days 
- planning_start: date
- fieldwork_start: date
- fieldwork_end: date
- report_date: date
- 
- # Scope
- scope: AuditScope
- 
- # 
- lead_auditor: str
- audit_team: List[str]
- 
- # 
- criteria: List[str]
- 
- # Risk based Priority
- priority_areas: List[Dict[str, str]] = field(default_factory=list)
+    """감사 계획"""
+    audit_id: str
+    audit_name: str
+    audit_type: AuditType
+
+    # 일정
+    planning_start: date
+    fieldwork_start: date
+    fieldwork_end: date
+    report_date: date
+
+    # 범위
+    scope: AuditScope
+
+    # 감사 팀
+    lead_auditor: str
+    audit_team: List[str]
+
+    # 감사 기준
+    criteria: List[str]
+
+    # 위험 기반 우선순위 영역
+    priority_areas: List[Dict[str, str]] = field(default_factory=list)
 
 
 class AuditPlanGenerator:
- """Audit Generator"""
- 
- # Standard Audit Domains
- STANDARD_DOMAINS = [
- "Policy & Strategy",
- "Organization & Roles",
- "Development Process",
- "Deployment & Approval",
- "Operation & Monitoring",
- "Fairness Management",
- "Explainability",
- "Human Oversight",
- "Documentation & Records",
- "User Rights",
- "Incident Management",
- ]
- 
- # Standard Audit Criteria
- STANDARD_CRITERIA = [
- "AI Basic Act & Enforcement Decree",
- "Internal AI Ethics Policy",
- "Internal AI Governance Standards",
- "Industry-specific Regulations (if applicable)",
- "ISO/IEC 42001\cite{iso42001} (Reference)",
- ]
- 
- def __init__(self, organization_name: str):
- self.organization = organization_name
- 
- def generate_annual_plan(
- self,
- year: int,
- ai_systems: List[Dict],
- ) -> List[AuditPlan]:
- """Generate annual audit plan"""
- 
- plans = []
- 
- # Identify high-risk systems
- high_risk = [s for s in ai_systems if s.get('risk_level') == 'high']
- medium_risk = [s for s in ai_systems if s.get('risk_level') == 'medium']
- low_risk = [s for s in ai_systems if s.get('risk_level') == 'low']
- 
- # Q1: High-risk system audit
- if high_risk:
- plans.append(AuditPlan(
- audit_id=f"AUD-{year}-001",
- audit_name=f"{year} High-Risk AI System Audit",
- audit_type=AuditType.INTERNAL,
- planning_start=date(year, 1, 15),
- fieldwork_start=date(year, 2, 1),
- fieldwork_end=date(year, 2, 28),
- report_date=date(year, 3, 15),
- scope=AuditScope(
- systems=[s['system_id'] for s in high_risk],
- domains=self.STANDARD_DOMAINS,
- period=f"Entire {year-1}",
- ),
- lead_auditor="TBD",
- audit_team=[],
- criteria=self.STANDARD_CRITERIA,
- priority_areas=[
- {"area": "Fairness Management", "reason": "Mandatory for high-risk"},
- {"area": "Human Oversight", "reason": "Regulatory requirement"},
- {"area": "Documentation & Records", "reason": "5-year retention obligation"},
- ],
- ))
- 
- # Q2: Governance framework audit
- plans.append(AuditPlan(
- audit_id=f"AUD-{year}-002",
- audit_name=f"{year} AI Governance Framework Audit",
- audit_type=AuditType.INTERNAL,
- planning_start=date(year, 4, 1),
- fieldwork_start=date(year, 4, 15),
- fieldwork_end=date(year, 5, 15),
- report_date=date(year, 5, 31),
- scope=AuditScope(
- systems=["Enterprise"],
- domains=["Policy & Strategy", "Organization & Roles", "Incident Management"],
- period=f"July {year-1} - March {year}",
- ),
- lead_auditor="TBD",
- audit_team=[],
- criteria=self.STANDARD_CRITERIA[:3],
- priority_areas=[
- {"area": "Policy Update", "reason": "Reflect regulatory changes"},
- {"area": "Role Implementation", "reason": "Verify effectiveness"},
- ],
- ))
- 
- # Q3: Medium-risk system sample audit
- if medium_risk:
- sample_size = min(5, len(medium_risk))
- sample = medium_risk[:sample_size]
- 
- plans.append(AuditPlan(
- audit_id=f"AUD-{year}-003",
- audit_name=f"{year} Medium-Risk AI System Sample Audit",
- audit_type=AuditType.INTERNAL,
- planning_start=date(year, 7, 1),
- fieldwork_start=date(year, 7, 15),
- fieldwork_end=date(year, 8, 15),
- report_date=date(year, 8, 31),
- scope=AuditScope(
- systems=[s['system_id'] for s in sample],
- domains=self.STANDARD_DOMAINS[:7],
- period=f"First half of {year}",
- ),
- lead_auditor="TBD",
- audit_team=[],
- criteria=self.STANDARD_CRITERIA[:3],
- priority_areas=[
- {"area": "Monitoring", "reason": "Drift management"},
- ],
- ))
- 
- # Q4: Annual Comprehensive Assessment
- plans.append(AuditPlan(
- audit_id=f"AUD-{year}-004",
- audit_name=f"{year} AI Governance Comprehensive Assessment",
- audit_type=AuditType.INTERNAL,
- planning_start=date(year, 10, 1),
- fieldwork_start=date(year, 10, 15),
- fieldwork_end=date(year, 11, 15),
- report_date=date(year, 11, 30),
- scope=AuditScope(
- systems=["Enterprise"],
- domains=self.STANDARD_DOMAINS,
- period=f"Entire {year}",
- ),
- lead_auditor="TBD",
- audit_team=[],
- criteria=self.STANDARD_CRITERIA,
- priority_areas=[
- {"area": "Maturity Assessment", "reason": "Measure annual progress"},
- {"area": "Remediation", "reason": "Follow-up on previous findings"},
- ],
- ))
- 
- return plans
- 
- def generate_plan_document(self, plan: AuditPlan) -> str:
- """Generate audit plan document"""
- 
- doc = f"""
+    """감사 계획 생성기"""
+
+    # 표준 감사 영역
+    STANDARD_DOMAINS = [
+        "Policy & Strategy",
+        "Organization & Roles",
+        "Development Process",
+        "Deployment & Approval",
+        "Operation & Monitoring",
+        "Fairness Management",
+        "Explainability",
+        "Human Oversight",
+        "Documentation & Records",
+        "User Rights",
+        "Incident Management",
+    ]
+
+    # 표준 감사 기준
+    STANDARD_CRITERIA = [
+        "AI Basic Act & Enforcement Decree",
+        "Internal AI Ethics Policy",
+        "Internal AI Governance Standards",
+        "Industry-specific Regulations (if applicable)",
+        "ISO/IEC 42001 (Reference)",
+    ]
+
+    def __init__(self, organization_name: str):
+        self.organization = organization_name
+
+    def generate_annual_plan(
+        self,
+        year: int,
+        ai_systems: List[Dict],
+    ) -> List[AuditPlan]:
+        """연간 감사 계획 생성"""
+
+        plans = []
+
+        # 위험 수준별 시스템 식별
+        high_risk = [s for s in ai_systems if s.get('risk_level') == 'high']
+        medium_risk = [s for s in ai_systems if s.get('risk_level') == 'medium']
+        low_risk = [s for s in ai_systems if s.get('risk_level') == 'low']
+
+        # Q1: 고위험 시스템 감사
+        if high_risk:
+            plans.append(AuditPlan(
+                audit_id=f"AUD-{year}-001",
+                audit_name=f"{year} High-Risk AI System Audit",
+                audit_type=AuditType.INTERNAL,
+                planning_start=date(year, 1, 15),
+                fieldwork_start=date(year, 2, 1),
+                fieldwork_end=date(year, 2, 28),
+                report_date=date(year, 3, 15),
+                scope=AuditScope(
+                    systems=[s['system_id'] for s in high_risk],
+                    domains=self.STANDARD_DOMAINS,
+                    period=f"Entire {year-1}",
+                ),
+                lead_auditor="TBD",
+                audit_team=[],
+                criteria=self.STANDARD_CRITERIA,
+                priority_areas=[
+                    {"area": "Fairness Management", "reason": "Mandatory for high-risk"},
+                    {"area": "Human Oversight", "reason": "Regulatory requirement"},
+                    {"area": "Documentation & Records", "reason": "5-year retention obligation"},
+                ],
+            ))
+
+        # Q2: 거버넌스 프레임워크 감사
+        plans.append(AuditPlan(
+            audit_id=f"AUD-{year}-002",
+            audit_name=f"{year} AI Governance Framework Audit",
+            audit_type=AuditType.INTERNAL,
+            planning_start=date(year, 4, 1),
+            fieldwork_start=date(year, 4, 15),
+            fieldwork_end=date(year, 5, 15),
+            report_date=date(year, 5, 31),
+            scope=AuditScope(
+                systems=["Enterprise"],
+                domains=["Policy & Strategy", "Organization & Roles", "Incident Management"],
+                period=f"July {year-1} - March {year}",
+            ),
+            lead_auditor="TBD",
+            audit_team=[],
+            criteria=self.STANDARD_CRITERIA[:3],
+            priority_areas=[
+                {"area": "Policy Update", "reason": "Reflect regulatory changes"},
+                {"area": "Role Implementation", "reason": "Verify effectiveness"},
+            ],
+        ))
+
+        # Q3: 중위험 시스템 표본 감사
+        if medium_risk:
+            sample_size = min(5, len(medium_risk))
+            sample = medium_risk[:sample_size]
+
+            plans.append(AuditPlan(
+                audit_id=f"AUD-{year}-003",
+                audit_name=f"{year} Medium-Risk AI System Sample Audit",
+                audit_type=AuditType.INTERNAL,
+                planning_start=date(year, 7, 1),
+                fieldwork_start=date(year, 7, 15),
+                fieldwork_end=date(year, 8, 15),
+                report_date=date(year, 8, 31),
+                scope=AuditScope(
+                    systems=[s['system_id'] for s in sample],
+                    domains=self.STANDARD_DOMAINS[:7],
+                    period=f"First half of {year}",
+                ),
+                lead_auditor="TBD",
+                audit_team=[],
+                criteria=self.STANDARD_CRITERIA[:3],
+                priority_areas=[
+                    {"area": "Monitoring", "reason": "Drift management"},
+                ],
+            ))
+
+        # Q4: 연간 종합 평가
+        plans.append(AuditPlan(
+            audit_id=f"AUD-{year}-004",
+            audit_name=f"{year} AI Governance Comprehensive Assessment",
+            audit_type=AuditType.INTERNAL,
+            planning_start=date(year, 10, 1),
+            fieldwork_start=date(year, 10, 15),
+            fieldwork_end=date(year, 11, 15),
+            report_date=date(year, 11, 30),
+            scope=AuditScope(
+                systems=["Enterprise"],
+                domains=self.STANDARD_DOMAINS,
+                period=f"Entire {year}",
+            ),
+            lead_auditor="TBD",
+            audit_team=[],
+            criteria=self.STANDARD_CRITERIA,
+            priority_areas=[
+                {"area": "Maturity Assessment", "reason": "Measure annual progress"},
+                {"area": "Remediation", "reason": "Follow-up on previous findings"},
+            ],
+        ))
+
+        return plans
+
+    def generate_plan_document(self, plan: AuditPlan) -> str:
+        """감사 계획서 문서 생성"""
+
+        doc = f"""
 # AI Governance Audit Plan
 
 ---
 
-## 1. Audit 
+## 1. 감사 개요
 
-| Item | Content |
+| 항목 | 내용 |
 |------|------|
 | Audit ID | {plan.audit_id} |
 | Audit Name | {plan.audit_name} |
@@ -355,9 +351,9 @@ class AuditPlanGenerator:
 
 ---
 
-## 2. Audit days 
+## 2. 감사 일정
 
-| Phase | Start | End |
+| 단계 | 시작 | 종료 |
 |------|------|------|
 | Planning | {plan.planning_start} | {plan.fieldwork_start - timedelta(days=1)} |
 | Fieldwork | {plan.fieldwork_start} | {plan.fieldwork_end} |
@@ -365,78 +361,82 @@ class AuditPlanGenerator:
 
 ---
 
-## 3. Audit Scope
+## 3. 감사 범위
 
-### 3.1 Target System
-
-"""
- 
- for system in plan.scope.systems:
- doc += f"- {system}\n"
- 
- doc += f"""
-
-### 3.2 Audit 
+### 3.1 감사 대상 시스템
 
 """
- 
- for domain in plan.scope.domains:
- doc += f"- {domain}\n"
- 
- doc += f"""
 
-### 3.3 Target Period
+        for system in plan.scope.systems:
+            doc += f"- {system}\n"
+
+        doc += f"""
+
+### 3.2 감사 영역
+
+"""
+
+        for domain in plan.scope.domains:
+            doc += f"- {domain}\n"
+
+        doc += f"""
+
+### 3.3 감사 대상 기간
 
 {plan.scope.period}
 
 ---
 
-## 4. Audit 
+## 4. 감사 기준
 
 """
- 
- for i, criterion in enumerate(plan.criteria, 1):
- doc += f"{i}. {criterion}\n"
- 
- doc += f"""
+
+        for i, criterion in enumerate(plan.criteria, 1):
+            doc += f"{i}. {criterion}\n"
+
+        doc += f"""
 
 ---
 
-## 5. Risk based Priority
+## 5. 위험 기반 우선순위 영역
 
-| | Priority |
+| 영역 | 선정 사유 |
 |------|--------------|
 """
- 
- for area in plan.priority_areas:
- doc += f"| {area['area']} | {area['reason']} |\n"
- 
- doc += f"""
+
+        for area in plan.priority_areas:
+            doc += f"| {area['area']} | {area['reason']} |\n"
+
+        doc += f"""
 
 ---
 
-## 6. Audit 
+## 6. 감사 팀 구성
 
-| Role | |
+| 역할 | 담당자 |
 |------|--------|
-| Audit | {plan.lead_auditor} |
+| 감사 책임자 | {plan.lead_auditor} |
 """
- 
- for i, member in enumerate(plan.audit_team, 1):
- doc += f"| Audit {i} | {member} |\n"
- 
- doc += """
+
+        for i, member in enumerate(plan.audit_team, 1):
+            doc += f"| 감사팀원 {i} | {member} |\n"
+
+        doc += """
 
 ---
 
-## 7. 
+## 7. 산출물
 
-1. Audit Report
-2. 3. 4. ---
+1. 감사 보고서 (Audit Report)
+2. 발견사항 및 개선 권고 목록
+3. 후속 조치 계획
+4. 감사 증거 자료 목록
 
-## 8. Approval
+---
 
-| Role | Name | Signature | Date |
+## 8. 승인
+
+| 역할 | 성명 | 서명 | 일자 |
 |------|------|------|------|
 | Lead Auditor | | | |
 | Head of Audit | | | |
@@ -444,10 +444,10 @@ class AuditPlanGenerator:
 
 ---
 
-*This audit plan is subject to change.*
+*본 감사 계획은 상황에 따라 변경될 수 있습니다.*
 """
- 
- return doc
+
+        return doc
 \end{lstlisting}
 
 
@@ -489,9 +489,9 @@ AI 거버넌스 감사는 다음 단계로 수행된다.
 \paragraph{4단계: 보고}
 
 \begin{itemize}
- \item Draft 작성 및 피감사 부서 검토
+ \item 초안 작성 및 피감사 부서 검토
  \item 이견 조율
- \item 최종 Report 작성
+ \item 최종 보고서 작성
  \item 경영진 보고
 \end{itemize}
 
@@ -499,518 +499,533 @@ AI 거버넌스 감사는 다음 단계로 수행된다.
 \subsection{감사 체크리스트}
 \label{sec:11.2.3}
 
-\begin{lstlisting}[language=Python, caption={AI Governance Audit Checklist}, label={lst:audit_checklist}]
-"""
-AI Governance Audit Checklist
-
-Detailed Check Items by Area
-"""
-
+\begin{lstlisting}[language=Python, caption={AI 거버넌스 감사 체크리스트}, label={lst:audit_checklist}]
 from dataclasses import dataclass, field
 from typing import Dict, List, Optional
 from enum import Enum
 
 class ComplianceStatus(Enum):
- """Compliance Status"""
- COMPLIANT = "Compliant"
- PARTIALLY_COMPLIANT = "Partially Compliant"
- NON_COMPLIANT = "Non-Compliant"
- NOT_APPLICABLE = "N/A"
- NOT_TESTED = "Not Tested"
+    """준수 상태"""
+    COMPLIANT = "Compliant"
+    PARTIALLY_COMPLIANT = "Partially Compliant"
+    NON_COMPLIANT = "Non-Compliant"
+    NOT_APPLICABLE = "N/A"
+    NOT_TESTED = "Not Tested"
 
 @dataclass
 class AuditCheckItem:
- """Audit Check Items"""
- item_id: str
- domain: str
- category: str
- question: str
- criteria: str
- 
- # Check 
- status: ComplianceStatus = ComplianceStatus.NOT_TESTED
- evidence: str = ""
- finding: str = ""
- recommendation: str = ""
+    """감사 점검 항목"""
+    item_id: str
+    domain: str
+    category: str
+    question: str
+    criteria: str
+
+    # 점검 결과
+    status: ComplianceStatus = ComplianceStatus.NOT_TESTED
+    evidence: str = ""
+    finding: str = ""
+    recommendation: str = ""
 
 
 class AIGovernanceAuditChecklist:
- """AI Governance Audit Checklist"""
- 
- def __init__(self):
- self.items: List[AuditCheckItem] = self._initialize_checklist()
- 
- def _initialize_checklist(self) -> List[AuditCheckItem]:
- """ Checklist """
- 
- items = []
- 
- # 1. Policy & Strategy
- items.extend([
- AuditCheckItem(
- item_id="POL-01",
- domain="Policy & Strategy",
- category="Policy Existence",
- question="Is there a formal AI Ethics Policy?",
- criteria="Documented policy, executive approval",
- ),
- AuditCheckItem(
- item_id="POL-02",
- domain="Policy & Strategy",
- category="Policy Maintenance",
- question="Has the policy been reviewed/updated within the last year?",
- criteria="Annual review cycle",
- ),
- AuditCheckItem(
- item_id="POL-03",
- domain="Policy & Strategy",
- category="Policy Dissemination",
- question="Has the policy been disseminated to relevant staff?",
- criteria="Training records, awareness check",
- ),
- AuditCheckItem(
- item_id="POL-04",
- domain="Policy & Strategy",
- category="Regulatory Alignment",
- question="Does the policy reflect the latest regulations?",
- criteria="Tracking and reflecting legal changes",
- ),
- ])
- 
- # 2. Role
- items.extend([
- AuditCheckItem(
- item_id="ORG-01",
- domain=" Role",
- category=" ",
- question="AI Governance / ?",
- criteria=" , ",
- ),
- AuditCheckItem(
- item_id="ORG-02",
- domain=" Role",
- category="Role Definition",
- question="RACI Role Definition ?",
- criteria="RACI Document, ",
- ),
- AuditCheckItem(
- item_id="ORG-03",
- domain=" Role",
- category="Resource ",
- question="Governance ?",
- criteria=" Analysis",
- ),
- AuditCheckItem(
- item_id="ORG-04",
- domain=" Role",
- category=" ",
- question=" ( , ) ?",
- criteria=" , ",
- ),
- ])
- 
- # 3. AI System Management
- items.extend([
- AuditCheckItem(
- item_id="SYS-01",
- domain="AI System Management",
- category=" ",
- question=" AI System ?",
- criteria=" ",
- ),
- AuditCheckItem(
- item_id="SYS-02",
- domain="AI System Management",
- category=" Classification",
- question=" System Level Classification ?",
- criteria=" ",
- ),
- AuditCheckItem(
- item_id="SYS-03",
- domain="AI System Management",
- category="Model ",
- question=" System Model ?",
- criteria="Model ",
- ),
- ])
- 
- # 4. items.extend([
- AuditCheckItem(
- item_id="DEV-01",
- domain=" ",
- category="Approval Gate",
- question=" Approval Operation ?",
- criteria="Approval ",
- ),
- AuditCheckItem(
- item_id="DEV-02",
- domain=" ",
- category="Approval Compliance",
- question=" Approval ?",
- criteria="Approval 0 ",
- ),
- AuditCheckItem(
- item_id="DEV-03",
- domain=" ",
- category="Data ",
- question="Learning Data Management ?",
- criteria="Data Check ",
- ),
- ])
- 
- # 5. Fairness
- items.extend([
- AuditCheckItem(
- item_id="FAI-01",
- domain="Fairness",
- category="Assessment ",
- question=" System Fairness Assessment ?",
- criteria="Fairness Assessment Report",
- ),
- AuditCheckItem(
- item_id="FAI-02",
- domain="Fairness",
- category=" ",
- question="4/5 (DP Ratio >= 0.8) ?",
- criteria=" ",
- ),
- AuditCheckItem(
- item_id="FAI-03",
- domain="Fairness",
- category=" ",
- question=" Model ?",
- criteria=" ",
- ),
- AuditCheckItem(
- item_id="FAI-04",
- domain="Fairness",
- category="Monitoring",
- question="Fairness Monitoring ?",
- criteria="Monitoring , ",
- ),
- ])
- 
- # 6. 
- items.extend([
- AuditCheckItem(
- item_id="XAI-01",
- domain=" ",
- category="Implementation",
- question=" System XAI Implementation ?",
- criteria="SHAP/LIME Implementation ",
- ),
- AuditCheckItem(
- item_id="XAI-02",
- domain=" ",
- category=" ",
- question=" ?",
- criteria=" ",
- ),
- AuditCheckItem(
- item_id="XAI-03",
- domain=" ",
- category=" ",
- question=" ?",
- criteria=" , ",
- ),
- ])
- 
- # 7. items.extend([
- AuditCheckItem(
- item_id="HUM-01",
- domain=" ",
- category="Level Definition",
- question=" Level(HITL/HOTL/HIC) Definition ?",
- criteria=" , System Definition",
- ),
- AuditCheckItem(
- item_id="HUM-02",
- domain=" ",
- category=" ",
- question="Definition Level ?",
- criteria=" , ",
- ),
- AuditCheckItem(
- item_id="HUM-03",
- domain=" ",
- category=" ",
- question="AI ?",
- criteria=" ",
- ),
- ])
- 
- # 8. Document items.extend([
- AuditCheckItem(
- item_id="DOC-01",
- domain="Document ",
- category=" ",
- question=" Document ?",
- criteria="Document Checklist",
- ),
- AuditCheckItem(
- item_id="DOC-02",
- domain="Document ",
- category=" ",
- question=" 5years Management ?",
- criteria=" System, ",
- ),
- AuditCheckItem(
- item_id="DOC-03",
- domain="Document ",
- category=" ",
- question=" / ?",
- criteria=" ",
- ),
- ])
- 
- # 9. items.extend([
- AuditCheckItem(
- item_id="USR-01",
- domain=" ",
- category=" ",
- question="AI ?",
- criteria=" , ",
- ),
- AuditCheckItem(
- item_id="USR-02",
- domain=" ",
- category=" ",
- question=" ?",
- criteria=" , ",
- ),
- AuditCheckItem(
- item_id="USR-03",
- domain=" ",
- category=" ",
- question=" ?",
- criteria=" , Period",
- ),
- ])
- 
- # 10. Management
- items.extend([
- AuditCheckItem(
- item_id="INC-01",
- domain=" Management",
- category=" ",
- question=" Response ?",
- criteria="Response Document",
- ),
- AuditCheckItem(
- item_id="INC-02",
- domain=" Management",
- category=" ",
- question=" .Management ?",
- criteria=" ",
- ),
- AuditCheckItem(
- item_id="INC-03",
- domain=" Management",
- category=" ",
- question=" ?",
- criteria=" ",
- ),
- ])
- 
- return items
- 
- def evaluate_item(
- self,
- item_id: str,
- status: ComplianceStatus,
- evidence: str,
- finding: str = "",
- recommendation: str = "",
- ) -> None:
- """Items Assessment"""
- 
- for item in self.items:
- if item.item_id == item_id:
- item.status = status
- item.evidence = evidence
- item.finding = finding
- item.recommendation = recommendation
- break
- 
- def get_summary(self) -> Dict:
- """ """
- 
- total = len(self.items)
- status_counts = {}
- 
- for item in self.items:
- status_counts[item.status.value] = status_counts.get(item.status.value, 0) + 1
- 
- # Compliance Calculation ( None, Check )
- applicable = total - status_counts.get(" None", 0) - status_counts.get(" Check", 0)
- compliant = status_counts.get("Compliance", 0)
- 
- compliance_rate = compliant / applicable if applicable > 0 else 0
- 
- # Analysis
- domain_results = {}
- for item in self.items:
- if item.domain not in domain_results:
- domain_results[item.domain] = {'total': 0, 'compliant': 0}
- domain_results[item.domain]['total'] += 1
- if item.status == ComplianceStatus.COMPLIANT:
- domain_results[item.domain]['compliant'] += 1
- 
- return {
- 'total_items': total,
- 'status_counts': status_counts,
- 'compliance_rate': compliance_rate,
- 'domain_results': domain_results,
- 'findings_count': len([i for i in self.items if i.finding]),
- }
- 
- def get_findings(self) -> List[Dict]:
- """ """
- 
- findings = []
- 
- for item in self.items:
- if item.status in [ComplianceStatus.NON_COMPLIANT, ComplianceStatus.PARTIALLY_COMPLIANT]:
- findings.append({
- 'item_id': item.item_id,
- 'domain': item.domain,
- 'question': item.question,
- 'status': item.status.value,
- 'finding': item.finding,
- 'recommendation': item.recommendation,
- })
- 
- return findings
- 
- def generate_report(self, audit_info: Dict) -> str:
- """Audit Report Generation"""
- 
- summary = self.get_summary()
- findings = self.get_findings()
- 
- report = f"""
+    """AI 거버넌스 감사 체크리스트"""
+
+    def __init__(self):
+        self.items: List[AuditCheckItem] = self._initialize_checklist()
+
+    def _initialize_checklist(self) -> List[AuditCheckItem]:
+        """표준 체크리스트 초기화"""
+
+        items = []
+
+        # 1. 정책 및 전략
+        items.extend([
+            AuditCheckItem(
+                item_id="POL-01",
+                domain="Policy & Strategy",
+                category="Policy Existence",
+                question="Is there a formal AI Ethics Policy?",
+                criteria="Documented policy, executive approval",
+            ),
+            AuditCheckItem(
+                item_id="POL-02",
+                domain="Policy & Strategy",
+                category="Policy Maintenance",
+                question="Has the policy been reviewed/updated within the last year?",
+                criteria="Annual review cycle",
+            ),
+            AuditCheckItem(
+                item_id="POL-03",
+                domain="Policy & Strategy",
+                category="Policy Dissemination",
+                question="Has the policy been disseminated to relevant staff?",
+                criteria="Training records, awareness check",
+            ),
+            AuditCheckItem(
+                item_id="POL-04",
+                domain="Policy & Strategy",
+                category="Regulatory Alignment",
+                question="Does the policy reflect the latest regulations?",
+                criteria="Tracking and reflecting legal changes",
+            ),
+        ])
+
+        # 2. 조직 및 역할
+        items.extend([
+            AuditCheckItem(
+                item_id="ORG-01",
+                domain="조직 및 역할",
+                category="전담 조직",
+                question="AI 거버넌스 전담 조직/위원회가 구성되어 있는가?",
+                criteria="조직도, 위원회 운영 규정",
+            ),
+            AuditCheckItem(
+                item_id="ORG-02",
+                domain="조직 및 역할",
+                category="역할 정의",
+                question="RACI 기반 역할 정의가 문서화되어 있는가?",
+                criteria="RACI 문서, 담당자 인터뷰",
+            ),
+            AuditCheckItem(
+                item_id="ORG-03",
+                domain="조직 및 역할",
+                category="자원 배분",
+                question="거버넌스 활동에 충분한 인력과 예산이 배정되어 있는가?",
+                criteria="예산·인력 배정 내역 분석",
+            ),
+            AuditCheckItem(
+                item_id="ORG-04",
+                domain="조직 및 역할",
+                category="교육 훈련",
+                question="관련 인력(개발자, 운영자)에 대한 거버넌스 교육이 실시되고 있는가?",
+                criteria="교육 계획, 이수 기록",
+            ),
+        ])
+
+        # 3. AI 시스템 관리
+        items.extend([
+            AuditCheckItem(
+                item_id="SYS-01",
+                domain="AI System Management",
+                category="인벤토리 관리",
+                question="전사 AI 시스템 인벤토리가 관리되고 있는가?",
+                criteria="인벤토리 최신성 확인",
+            ),
+            AuditCheckItem(
+                item_id="SYS-02",
+                domain="AI System Management",
+                category="위험 분류",
+                question="각 시스템의 위험 수준 분류가 수행되었는가?",
+                criteria="위험 분류 기준 및 결과 문서",
+            ),
+            AuditCheckItem(
+                item_id="SYS-03",
+                domain="AI System Management",
+                category="모델 이력",
+                question="각 시스템의 모델 버전 이력이 관리되고 있는가?",
+                criteria="모델 레지스트리 기록",
+            ),
+        ])
+
+        # 4. 개발 프로세스
+        items.extend([
+            AuditCheckItem(
+                item_id="DEV-01",
+                domain="개발 프로세스",
+                category="Approval Gate",
+                question="개발-배포 단계별 승인 게이트가 운영되고 있는가?",
+                criteria="승인 기록",
+            ),
+            AuditCheckItem(
+                item_id="DEV-02",
+                domain="개발 프로세스",
+                category="Approval Compliance",
+                question="배포 전 승인 절차 위반 사례가 없는가?",
+                criteria="승인 누락 건수 0건",
+            ),
+            AuditCheckItem(
+                item_id="DEV-03",
+                domain="개발 프로세스",
+                category="데이터 품질",
+                question="학습 데이터 품질 관리 절차가 운영되고 있는가?",
+                criteria="데이터 품질 점검 기록",
+            ),
+        ])
+
+        # 5. 공정성
+        items.extend([
+            AuditCheckItem(
+                item_id="FAI-01",
+                domain="Fairness",
+                category="평가 수행",
+                question="고위험 시스템에 대한 공정성 평가가 수행되었는가?",
+                criteria="Fairness Assessment Report",
+            ),
+            AuditCheckItem(
+                item_id="FAI-02",
+                domain="Fairness",
+                category="기준 충족",
+                question="4/5 규칙(DP Ratio >= 0.8)을 충족하는가?",
+                criteria="공정성 지표 측정 결과",
+            ),
+            AuditCheckItem(
+                item_id="FAI-03",
+                domain="Fairness",
+                category="편향 완화",
+                question="기준 미달 모델에 대한 편향 완화 조치가 수행되었는가?",
+                criteria="완화 조치 기록",
+            ),
+            AuditCheckItem(
+                item_id="FAI-04",
+                domain="Fairness",
+                category="Monitoring",
+                question="공정성 지표가 지속적으로 모니터링되고 있는가?",
+                criteria="모니터링 대시보드, 알림 설정",
+            ),
+        ])
+
+        # 6. 설명가능성
+        items.extend([
+            AuditCheckItem(
+                item_id="XAI-01",
+                domain="설명가능성",
+                category="Implementation",
+                question="고위험 시스템에 XAI 기능이 구현되어 있는가?",
+                criteria="SHAP/LIME 등 구현 확인",
+            ),
+            AuditCheckItem(
+                item_id="XAI-02",
+                domain="설명가능성",
+                category="설명 제공",
+                question="이용자에게 의사결정 설명이 제공되고 있는가?",
+                criteria="설명 제공 화면·문서 확인",
+            ),
+            AuditCheckItem(
+                item_id="XAI-03",
+                domain="설명가능성",
+                category="설명 품질",
+                question="설명이 이해하기 쉬운 형태로 제공되는가?",
+                criteria="사용자 테스트, 피드백 기록",
+            ),
+        ])
+
+        # 7. 인간 감독
+        items.extend([
+            AuditCheckItem(
+                item_id="HUM-01",
+                domain="인간 감독",
+                category="감독 수준 정의",
+                question="감독 수준(HITL/HOTL/HIC)이 정의되어 있는가?",
+                criteria="정책 문서, 시스템별 감독 수준 정의",
+            ),
+            AuditCheckItem(
+                item_id="HUM-02",
+                domain="인간 감독",
+                category="감독 이행",
+                question="정의된 감독 수준이 실제로 이행되고 있는가?",
+                criteria="운영 기록, 담당자 인터뷰",
+            ),
+            AuditCheckItem(
+                item_id="HUM-03",
+                domain="인간 감독",
+                category="개입 권한",
+                question="AI 결정을 중단·번복할 수 있는 권한과 절차가 있는가?",
+                criteria="개입 절차 문서",
+            ),
+        ])
+
+        # 8. 문서화 및 기록
+        items.extend([
+            AuditCheckItem(
+                item_id="DOC-01",
+                domain="문서화 및 기록",
+                category="필수 문서",
+                question="시스템별 필수 문서가 작성되어 있는가?",
+                criteria="문서 체크리스트 대조",
+            ),
+            AuditCheckItem(
+                item_id="DOC-02",
+                domain="문서화 및 기록",
+                category="기록 보존",
+                question="관련 기록이 5년간 보존·관리되고 있는가?",
+                criteria="보존 시스템, 보존 정책",
+            ),
+            AuditCheckItem(
+                item_id="DOC-03",
+                domain="문서화 및 기록",
+                category="최신성",
+                question="시스템 변경 시 문서가 갱신/관리되고 있는가?",
+                criteria="문서 개정 이력",
+            ),
+        ])
+
+        # 9. 이용자 권리
+        items.extend([
+            AuditCheckItem(
+                item_id="USR-01",
+                domain="이용자 권리",
+                category="고지",
+                question="AI 사용 사실이 이용자에게 고지되고 있는가?",
+                criteria="고지 문구, 화면 확인",
+            ),
+            AuditCheckItem(
+                item_id="USR-02",
+                domain="이용자 권리",
+                category="이의제기",
+                question="이의제기 절차가 마련되어 있는가?",
+                criteria="절차 문서, 접수 채널",
+            ),
+            AuditCheckItem(
+                item_id="USR-03",
+                domain="이용자 권리",
+                category="처리 기한",
+                question="이의제기가 기한 내에 처리되고 있는가?",
+                criteria="처리 기록, 처리 기간",
+            ),
+        ])
+
+        # 10. 사고 관리
+        items.extend([
+            AuditCheckItem(
+                item_id="INC-01",
+                domain="사고 관리",
+                category="대응 절차",
+                question="AI 사고 대응 절차가 수립되어 있는가?",
+                criteria="대응 절차 문서",
+            ),
+            AuditCheckItem(
+                item_id="INC-02",
+                domain="사고 관리",
+                category="사고 기록",
+                question="발생한 사고가 기록·관리되고 있는가?",
+                criteria="사고 관리 대장",
+            ),
+            AuditCheckItem(
+                item_id="INC-03",
+                domain="사고 관리",
+                category="재발 방지",
+                question="사고 후 재발 방지 대책이 수립·이행되는가?",
+                criteria="개선 조치 기록",
+            ),
+        ])
+
+        return items
+
+    def evaluate_item(
+        self,
+        item_id: str,
+        status: ComplianceStatus,
+        evidence: str,
+        finding: str = "",
+        recommendation: str = "",
+    ) -> None:
+        """개별 항목 평가"""
+
+        for item in self.items:
+            if item.item_id == item_id:
+                item.status = status
+                item.evidence = evidence
+                item.finding = finding
+                item.recommendation = recommendation
+                break
+
+    def get_summary(self) -> Dict:
+        """감사 결과 요약"""
+
+        total = len(self.items)
+        status_counts = {}
+
+        for item in self.items:
+            status_counts[item.status.value] = status_counts.get(item.status.value, 0) + 1
+
+        # 준수율 계산 (N/A, Not Tested 제외)
+        applicable = total - status_counts.get("N/A", 0) - status_counts.get("Not Tested", 0)
+        compliant = status_counts.get("Compliant", 0)
+
+        compliance_rate = compliant / applicable if applicable > 0 else 0
+
+        # 영역별 분석
+        domain_results = {}
+        for item in self.items:
+            if item.domain not in domain_results:
+                domain_results[item.domain] = {'total': 0, 'compliant': 0}
+            domain_results[item.domain]['total'] += 1
+            if item.status == ComplianceStatus.COMPLIANT:
+                domain_results[item.domain]['compliant'] += 1
+
+        return {
+            'total_items': total,
+            'status_counts': status_counts,
+            'compliance_rate': compliance_rate,
+            'domain_results': domain_results,
+            'findings_count': len([i for i in self.items if i.finding]),
+        }
+
+    def get_findings(self) -> List[Dict]:
+        """발견사항 목록"""
+
+        findings = []
+
+        for item in self.items:
+            if item.status in [ComplianceStatus.NON_COMPLIANT, ComplianceStatus.PARTIALLY_COMPLIANT]:
+                findings.append({
+                    'item_id': item.item_id,
+                    'domain': item.domain,
+                    'question': item.question,
+                    'status': item.status.value,
+                    'finding': item.finding,
+                    'recommendation': item.recommendation,
+                })
+
+        return findings
+
+    def generate_report(self, audit_info: Dict) -> str:
+        """감사 보고서 생성"""
+
+        summary = self.get_summary()
+        findings = self.get_findings()
+
+        report = f"""
 # AI Governance Audit Report
 
 ---
 
-## 1. Audit 
+## 1. 감사 개요
 
-| Items | |
+| 항목 | 내용 |
 |------|------|
 | Audit ID | {audit_info.get('audit_id', '')} |
-| Audit | {audit_info.get('audit_name', '')} |
-| Audit Period | {audit_info.get('period', '')} |
-| Audit | {audit_info.get('lead_auditor', '')} |
-| Report days | {audit_info.get('report_date', '')} |
+| 감사명 | {audit_info.get('audit_name', '')} |
+| 감사 기간 | {audit_info.get('period', '')} |
+| 감사 책임자 | {audit_info.get('lead_auditor', '')} |
+| 보고일 | {audit_info.get('report_date', '')} |
 
 ---
 
-## 2. ### AI Governance Compliance {summary['compliance_rate']:.1%} .
+## 2. 감사 결과 요약
 
-| Status | Items |
+### 종합 준수율
+
+AI 거버넌스 준수율은 {summary['compliance_rate']:.1%}입니다.
+
+| 상태 | 항목 수 |
 |------|--------|
 """
- 
- for status, count in summary['status_counts'].items():
- report += f"| {status} | {count} |\n"
- 
- report += f"""
 
-### Major {len(findings)} .
+        for status, count in summary['status_counts'].items():
+            report += f"| {status} | {count} |\n"
+
+        report += f"""
+
+### 주요 발견사항
+
+총 {len(findings)}건의 발견사항이 확인되었습니다.
 
 """
- 
- # Compliance 
- non_compliant = [f for f in findings if f['status'] == ' Compliance']
- partial = [f for f in findings if f['status'] == ' Compliance']
- 
- if non_compliant:
- report += f"- Compliance: {len(non_compliant)} ( )\n"
- if partial:
- report += f"- Compliance: {len(partial)} ( )\n"
- 
- report += f"""
+
+        # 준수 상태별 분류
+        non_compliant = [f for f in findings if f['status'] == 'Non-Compliant']
+        partial = [f for f in findings if f['status'] == 'Partially Compliant']
+
+        if non_compliant:
+            report += f"- 미준수: {len(non_compliant)}건 (즉시 조치 필요)\n"
+        if partial:
+            report += f"- 부분 준수: {len(partial)}건 (개선 계획 수립 필요)\n"
+
+        report += f"""
 
 ---
 
-## 3. | | Check Items | Compliance | Compliance |
+## 3. 영역별 결과
+
+| 영역 | 점검 항목 | 준수 | 준수율 |
 |------|----------|------|--------|
 """
- 
- for domain, result in summary['domain_results'].items():
- rate = result['compliant'] / result['total'] if result['total'] > 0 else 0
- report += f"| {domain} | {result['total']} | {result['compliant']} | {rate:.0%} |\n"
- 
- report += f"""
+
+        for domain, result in summary['domain_results'].items():
+            rate = result['compliant'] / result['total'] if result['total'] > 0 else 0
+            report += f"| {domain} | {result['total']} | {result['compliant']} | {rate:.0%} |\n"
+
+        report += f"""
 
 ---
 
-## 4. """
- 
- for i, finding in enumerate(findings, 1):
- severity = "" if finding['status'] == ' Compliance' else ""
- report += f"""
+## 4. 발견사항 상세
+
+"""
+
+        for i, finding in enumerate(findings, 1):
+            severity = "높음" if finding['status'] == 'Non-Compliant' else "중간"
+            report += f"""
 ### 4.{i} [{finding['item_id']}] {finding['domain']}
 
-Check Items: {finding['question']}
+점검 항목: {finding['question']}
 
-Status: {severity} {finding['status']}
+상태: {severity} — {finding['status']}
 
- : 
+발견 내용:
 {finding['finding']}
 
- :
+권고사항:
 {finding['recommendation']}
 
 ---
 """
- 
- report += f"""
 
-## 5. ### ( Compliance)
+        report += f"""
 
-"""
- 
- for finding in non_compliant:
- report += f"- [{finding['item_id']}] {finding['recommendation']}\n"
- 
- report += f"""
+## 5. 개선 권고
 
-### ( Compliance)
+### 즉시 조치 (미준수)
 
 """
- 
- for finding in partial:
- report += f"- [{finding['item_id']}] {finding['recommendation']}\n"
- 
- report += f"""
+
+        for finding in non_compliant:
+            report += f"- [{finding['item_id']}] {finding['recommendation']}\n"
+
+        report += f"""
+
+### 개선 계획 (부분 준수)
+
+"""
+
+        for finding in partial:
+            report += f"- [{finding['item_id']}] {finding['recommendation']}\n"
+
+        report += f"""
 
 ---
 
-## 6. | | ID | | | days |
+## 6. 후속 조치 계획
+
+| 번호 | 항목 ID | 조치 내용 | 담당자 | 완료 기한 |
 |------|------------|----------|----------|----------|
 """
- 
- for i, finding in enumerate(findings, 1):
- report += f"| {i} | {finding['item_id']} | | | |\n"
- 
- report += """
+
+        for i, finding in enumerate(findings, 1):
+            report += f"| {i} | {finding['item_id']} | | | |\n"
+
+        report += """
 
 ---
 
-## 7. 
+## 7. 첨부
 
-1. Audit Checklist 
-2. 3. ---
+1. 감사 체크리스트 전체 결과
+2. 증거 자료 목록
+3. 인터뷰 기록
 
- : Audit 
- : Audit 
-Approval: Audit 
+---
 
-* Report 15 5years .*
+작성: 감사팀 
+검토: 감사 책임자 
+승인: 감사위원회
+
+*본 보고서는 AI 기본법 제34조의 문서 작성·보관 의무에 따라 보존됩니다(내부 기준 5년).*
 """
- 
- return report
+
+        return report
 \end{lstlisting}
 
 
@@ -1032,7 +1047,7 @@ Approval: Audit
 \label{tab:external_audit_types}
 \begin{tabularx}{\textwidth}{p{3cm}p{3cm}X}
 \toprule
-\textbf{유형} & \textbf{수행 Institution} & \textbf{특징} \\
+\textbf{유형} & \textbf{수행 기관} & \textbf{특징} \\
 \midrule
 인증 감사 & 
 인증 기관 & 
@@ -1042,7 +1057,7 @@ ISO/IEC 42001 등 표준 인증을 위한 감사;
 보증 감사 & 
 보증 기관 & 
 거버넌스 효과성에 대한 독립적 보증; 
-보증 Report 발행 \\
+보증 보고서 발행 \\
 \midrule
 컴플라이언스 감사 & 
 법률/컴플라이언스 전문 기관 & 
@@ -1051,8 +1066,8 @@ ISO/IEC 42001 등 표준 인증을 위한 감사;
 \midrule
 알고리즘 감사\cite{saleiro2018aequitas}\cite{metaxa2021auditing} & 
 AI 전문 감사 기관 & 
-Model 공정성, 편향 등 기술적 감사; 
-알고리즘 감사 Report \\
+모델 공정성, 편향 등 기술적 감사; 
+알고리즘 감사 보고서 \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -1064,7 +1079,7 @@ Model 공정성, 편향 등 기술적 감사;
  \item \textbf{문서 정비}: 
  정책, 절차, 기록 등 모든 문서의 완전성 및 현행화 확인
  
- \item \textbf{사전 자가 Check}: 
+ \item \textbf{사전 자가 점검}: 
  내부 감사 또는 모의 감사를 통해 갭 사전 식별 및 보완
  
  \item \textbf{증적 준비}: 
@@ -1073,7 +1088,7 @@ Model 공정성, 편향 등 기술적 감사;
  \item \textbf{담당자 교육}: 
  인터뷰 대상자 사전 교육, 예상 질문 준비
  
- \item \textbf{System 접근}: 
+ \item \textbf{시스템 접근}: 
  감사인의 시스템 접근 권한, 데모 환경 준비
  
  \item \textbf{일정 조율}: 
@@ -1084,7 +1099,7 @@ Model 공정성, 편향 등 기술적 감사;
 \subsection{ISO/IEC 42001 인증}
 \label{sec:11.3.2}
 
-ISO/IEC 42001:2023은 AI 관리 System(AIMS)에 대한 국제 표준으로, 
+ISO/IEC 42001:2023은 AI 관리 시스템(AIMS)에 대한 국제 표준으로, 
 AI 거버넌스의 체계적 관리를 위한 프레임워크를 제공한다.
 
 \begin{table}[htbp]
@@ -1097,19 +1112,19 @@ AI 거버넌스의 체계적 관리를 위한 프레임워크를 제공한다.
 \midrule
 4 & 
 조직 상황 & 
-이해관계자 요구사항, AI 관리 System Scope \\
+이해관계자 요구사항, AI 관리 시스템 범위 \\
 \midrule
 5 & 
 리더십 & 
-경영진 의지, 정책, 역할.책임 \\
+경영진 의지, 정책, 역할·책임 \\
 \midrule
 6 & 
 계획 & 
-리스크 평가, 목표 Setup, 변경 계획 \\
+리스크 평가, 목표 설정, 변경 계획 \\
 \midrule
 7 & 
-Support & 
-Resource, 역량, 인식, 커뮤니케이션, 문서화 \\
+지원 & 
+자원, 역량, 인식, 커뮤니케이션, 문서화 \\
 \midrule
 8 & 
 운영 & 
@@ -1131,7 +1146,7 @@ AI 시스템 생명주기 관리, 공급망 관리 \\
 
 \begin{enumerate}
  \item \textbf{갭 분석}: 현재 상태와 표준 요구사항 간 갭 식별 (2-4주)
- \item \textbf{System 구축}: 정책, 절차, 제어 구현 (3-6개월)
+ \item \textbf{시스템 구축}: 정책, 절차, 제어 구현 (3-6개월)
  \item \textbf{내부 감사}: 구축된 시스템 자체 검증 (2-4주)
  \item \textbf{경영 검토}: 경영진의 시스템 검토 및 승인
  \item \textbf{1단계 감사}: 문서 검토, 인증 준비 상태 확인 (1-2일)
@@ -1144,16 +1159,10 @@ AI 시스템 생명주기 관리, 공급망 관리 \\
 \subsection{알고리즘 감사}
 \label{sec:11.3.3}
 
-알고리즘 감사(Algorithmic 감사)는 AI 시스템의 기술적 측면, 
+알고리즘 감사(Algorithmic Audit)는 AI 시스템의 기술적 측면, 
 특히 공정성, 편향, 투명성\cite{arrieta2020explainable}을 독립적으로 검증하는 전문 감사이다.
 
-\begin{lstlisting}[language=Python, caption={Algorithmic Audit Framework}, label={lst:algorithmic_audit}]
-"""
-Algorithmic Audit Framework
-
-Technical Validation for Fairness, Bias, and Transparency
-"""
-
+\begin{lstlisting}[language=Python, caption={알고리즘 감사 프레임워크}, label={lst:algorithmic_audit}]
 from dataclasses import dataclass, field
 from typing import Dict, List, Optional, Tuple
 import numpy as np
@@ -1162,218 +1171,218 @@ from datetime import datetime
 
 @dataclass
 class AlgorithmicAuditConfig:
- """Algorithm Audit Configuration"""
- 
- # Fairness threshold
- dp_ratio_threshold: float = 0.8
- eo_diff_threshold: float = 0.1
- 
- # Sample size
- min_sample_size: int = 1000
- min_subgroup_size: int = 100
- 
- # Confidence interval
- confidence_level: float = 0.95
+    """알고리즘 감사 설정"""
+
+    # Fairness threshold
+    dp_ratio_threshold: float = 0.8
+    eo_diff_threshold: float = 0.1
+
+    # Sample size
+    min_sample_size: int = 1000
+    min_subgroup_size: int = 100
+
+    # Confidence interval
+    confidence_level: float = 0.95
 
 
 @dataclass
 class AuditResult:
- """Audit Result"""
- metric_name: str
- value: float
- threshold: float
- passed: bool
- confidence_interval: Tuple[float, float]
- sample_size: int
- details: Dict = field(default_factory=dict)
+    """감사 결과"""
+    metric_name: str
+    value: float
+    threshold: float
+    passed: bool
+    confidence_interval: Tuple[float, float]
+    sample_size: int
+    details: Dict = field(default_factory=dict)
 
 
 class AlgorithmicAuditor:
- """
- Algorithmic Auditor
- Conducts independent technical audits
- """
- 
- def __init__(self, config: Optional[AlgorithmicAuditConfig] = None):
- self.config = config or AlgorithmicAuditConfig()
- self.results: List[AuditResult] = []
- 
- def audit_fairness(
- self,
- y_true: np.ndarray,
- y_pred: np.ndarray,
- sensitive_features: pd.Series,
- ) -> List[AuditResult]:
- """Fairness Audit"""
- 
- results = []
- 
- # 1. Demographic Parity
- groups = sensitive_features.unique()
- selection_rates = {}
- 
- for group in groups:
- mask = sensitive_features == group
- n = mask.sum()
- if n >= self.config.min_subgroup_size:
- rate = y_pred[mask].mean()
- selection_rates[group] = {'rate': rate, 'n': n}
- 
- if len(selection_rates) >= 2:
- rates = [v['rate'] for v in selection_rates.values()]
- dp_ratio = min(rates) / max(rates) if max(rates) > 0 else 1.0
- 
- # Calculate confidence interval (bootstrap)
- ci = self._bootstrap_ci(
- y_pred, sensitive_features,
- lambda yp, sf: self._calculate_dp_ratio(yp, sf)
- )
- 
- results.append(AuditResult(
- metric_name="Demographic Parity Ratio",
- value=dp_ratio,
- threshold=self.config.dp_ratio_threshold,
- passed=dp_ratio >= self.config.dp_ratio_threshold,
- confidence_interval=ci,
- sample_size=len(y_pred),
- details={'group_rates': selection_rates},
- ))
- 
- # 2. Equalized Odds
- tpr_by_group = {}
- fpr_by_group = {}
- 
- for group in groups:
- mask = sensitive_features == group
- y_t = y_true[mask]
- y_p = y_pred[mask]
- 
- # TPR
- pos_mask = y_t == 1
- if pos_mask.sum() >= self.config.min_subgroup_size:
- tpr = y_p[pos_mask].mean()
- tpr_by_group[group] = tpr
- 
- # FPR
- neg_mask = y_t == 0
- if neg_mask.sum() >= self.config.min_subgroup_size:
- fpr = y_p[neg_mask].mean()
- fpr_by_group[group] = fpr
- 
- if len(tpr_by_group) >= 2:
- tpr_diff = max(tpr_by_group.values()) - min(tpr_by_group.values())
- fpr_diff = max(fpr_by_group.values()) - min(fpr_by_group.values())
- eo_diff = max(tpr_diff, fpr_diff)
- 
- results.append(AuditResult(
- metric_name="Equalized Odds Difference",
- value=eo_diff,
- threshold=self.config.eo_diff_threshold,
- passed=eo_diff <= self.config.eo_diff_threshold,
- confidence_interval=(0, 0), # Simplified
- sample_size=len(y_pred),
- details={'tpr_by_group': tpr_by_group, 'fpr_by_group': fpr_by_group},
- ))
- 
- self.results.extend(results)
- return results
- 
- def _calculate_dp_ratio(self, y_pred, sensitive_features):
- """Calculate DP Ratio"""
- groups = sensitive_features.unique()
- rates = []
- for group in groups:
- mask = sensitive_features == group
- if mask.sum() >= 30:
- rates.append(y_pred[mask].mean())
- return min(rates) / max(rates) if rates and max(rates) > 0 else 1.0
- 
- def _bootstrap_ci(self, y_pred, sensitive_features, metric_fn, n_bootstrap=1000):
- """Bootstrap Confidence Interval"""
- 
- n = len(y_pred)
- bootstrap_values = []
- 
- for _ in range(n_bootstrap):
- indices = np.random.choice(n, size=n, replace=True)
- value = metric_fn(y_pred[indices], sensitive_features.iloc[indices])
- bootstrap_values.append(value)
- 
- alpha = 1 - self.config.confidence_level
- lower = np.percentile(bootstrap_values, alpha/2 * 100)
- upper = np.percentile(bootstrap_values, (1 - alpha/2) * 100)
- 
- return (lower, upper)
- 
- def audit_data_representativeness(
- self,
- training_data: pd.DataFrame,
- production_data: pd.DataFrame,
- sensitive_column: str,
- ) -> AuditResult:
- """Data Representativeness Audit"""
- 
- train_dist = training_data[sensitive_column].value_counts(normalize=True)
- prod_dist = production_data[sensitive_column].value_counts(normalize=True)
- 
- # Calculate distribution difference (Total Variation Distance)
- all_groups = set(train_dist.index) | set(prod_dist.index)
- tvd = 0.5 * sum(
- abs(train_dist.get(g, 0) - prod_dist.get(g, 0))
- for g in all_groups
- )
- 
- result = AuditResult(
- metric_name="Data Representativeness (TVD)",
- value=tvd,
- threshold=0.1, # 10% difference allowed
- passed=tvd <= 0.1,
- confidence_interval=(0, 0),
- sample_size=len(training_data) + len(production_data),
- details={
- 'training_distribution': train_dist.to_dict(),
- 'production_distribution': prod_dist.to_dict(),
- },
- )
- 
- self.results.append(result)
- return result
- 
- def audit_model_stability(
- self,
- predictions_t1: np.ndarray,
- predictions_t2: np.ndarray,
- ) -> AuditResult:
- """Model Stability Audit"""
- 
- # Prediction change rate
- changes = predictions_t1 != predictions_t2
- change_rate = changes.mean()
- 
- result = AuditResult(
- metric_name="Prediction Stability",
- value=1 - change_rate,
- threshold=0.95, # 95%+ consistency
- passed=(1 - change_rate) >= 0.95,
- confidence_interval=(0, 0),
- sample_size=len(predictions_t1),
- details={'change_rate': change_rate},
- )
- 
- self.results.append(result)
- return result
- 
- def generate_audit_report(
- self,
- system_info: Dict,
- auditor_info: Dict,
- ) -> str:
- """Audit Report Generation"""
- 
- passed_count = sum(1 for r in self.results if r.passed)
- total_count = len(self.results)
- 
- report = f"""
+    """
+    알고리즘 감사자 (Algorithmic Auditor)
+    독립적 기술 감사를 수행합니다.
+    """
+
+    def __init__(self, config: Optional[AlgorithmicAuditConfig] = None):
+        self.config = config or AlgorithmicAuditConfig()
+        self.results: List[AuditResult] = []
+
+    def audit_fairness(
+        self,
+        y_true: np.ndarray,
+        y_pred: np.ndarray,
+        sensitive_features: pd.Series,
+    ) -> List[AuditResult]:
+        """공정성 감사"""
+
+        results = []
+
+        # 1. Demographic Parity
+        groups = sensitive_features.unique()
+        selection_rates = {}
+
+        for group in groups:
+            mask = sensitive_features == group
+            n = mask.sum()
+            if n >= self.config.min_subgroup_size:
+                rate = y_pred[mask].mean()
+                selection_rates[group] = {'rate': rate, 'n': n}
+
+        if len(selection_rates) >= 2:
+            rates = [v['rate'] for v in selection_rates.values()]
+            dp_ratio = min(rates) / max(rates) if max(rates) > 0 else 1.0
+
+            # Calculate confidence interval (bootstrap)
+            ci = self._bootstrap_ci(
+                y_pred, sensitive_features,
+                lambda yp, sf: self._calculate_dp_ratio(yp, sf)
+            )
+
+            results.append(AuditResult(
+                metric_name="Demographic Parity Ratio",
+                value=dp_ratio,
+                threshold=self.config.dp_ratio_threshold,
+                passed=dp_ratio >= self.config.dp_ratio_threshold,
+                confidence_interval=ci,
+                sample_size=len(y_pred),
+                details={'group_rates': selection_rates},
+            ))
+
+        # 2. Equalized Odds
+        tpr_by_group = {}
+        fpr_by_group = {}
+
+        for group in groups:
+            mask = sensitive_features == group
+            y_t = y_true[mask]
+            y_p = y_pred[mask]
+
+            # TPR
+            pos_mask = y_t == 1
+            if pos_mask.sum() >= self.config.min_subgroup_size:
+                tpr = y_p[pos_mask].mean()
+                tpr_by_group[group] = tpr
+
+            # FPR
+            neg_mask = y_t == 0
+            if neg_mask.sum() >= self.config.min_subgroup_size:
+                fpr = y_p[neg_mask].mean()
+                fpr_by_group[group] = fpr
+
+        if len(tpr_by_group) >= 2:
+            tpr_diff = max(tpr_by_group.values()) - min(tpr_by_group.values())
+            fpr_diff = max(fpr_by_group.values()) - min(fpr_by_group.values())
+            eo_diff = max(tpr_diff, fpr_diff)
+
+            results.append(AuditResult(
+                metric_name="Equalized Odds Difference",
+                value=eo_diff,
+                threshold=self.config.eo_diff_threshold,
+                passed=eo_diff <= self.config.eo_diff_threshold,
+                confidence_interval=(0, 0),  # Simplified
+                sample_size=len(y_pred),
+                details={'tpr_by_group': tpr_by_group, 'fpr_by_group': fpr_by_group},
+            ))
+
+        self.results.extend(results)
+        return results
+
+    def _calculate_dp_ratio(self, y_pred, sensitive_features):
+        """Calculate DP Ratio"""
+        groups = sensitive_features.unique()
+        rates = []
+        for group in groups:
+            mask = sensitive_features == group
+            if mask.sum() >= 30:
+                rates.append(y_pred[mask].mean())
+        return min(rates) / max(rates) if rates and max(rates) > 0 else 1.0
+
+    def _bootstrap_ci(self, y_pred, sensitive_features, metric_fn, n_bootstrap=1000):
+        """Bootstrap Confidence Interval"""
+
+        n = len(y_pred)
+        bootstrap_values = []
+
+        for _ in range(n_bootstrap):
+            indices = np.random.choice(n, size=n, replace=True)
+            value = metric_fn(y_pred[indices], sensitive_features.iloc[indices])
+            bootstrap_values.append(value)
+
+        alpha = 1 - self.config.confidence_level
+        lower = np.percentile(bootstrap_values, alpha/2 * 100)
+        upper = np.percentile(bootstrap_values, (1 - alpha/2) * 100)
+
+        return (lower, upper)
+
+    def audit_data_representativeness(
+        self,
+        training_data: pd.DataFrame,
+        production_data: pd.DataFrame,
+        sensitive_column: str,
+    ) -> AuditResult:
+        """데이터 대표성 감사"""
+
+        train_dist = training_data[sensitive_column].value_counts(normalize=True)
+        prod_dist = production_data[sensitive_column].value_counts(normalize=True)
+
+        # Calculate distribution difference (Total Variation Distance)
+        all_groups = set(train_dist.index) | set(prod_dist.index)
+        tvd = 0.5 * sum(
+            abs(train_dist.get(g, 0) - prod_dist.get(g, 0))
+            for g in all_groups
+        )
+
+        result = AuditResult(
+            metric_name="Data Representativeness (TVD)",
+            value=tvd,
+            threshold=0.1,  # 10% difference allowed
+            passed=tvd <= 0.1,
+            confidence_interval=(0, 0),
+            sample_size=len(training_data) + len(production_data),
+            details={
+                'training_distribution': train_dist.to_dict(),
+                'production_distribution': prod_dist.to_dict(),
+            },
+        )
+
+        self.results.append(result)
+        return result
+
+    def audit_model_stability(
+        self,
+        predictions_t1: np.ndarray,
+        predictions_t2: np.ndarray,
+    ) -> AuditResult:
+        """모델 안정성 감사"""
+
+        # Prediction change rate
+        changes = predictions_t1 != predictions_t2
+        change_rate = changes.mean()
+
+        result = AuditResult(
+            metric_name="Prediction Stability",
+            value=1 - change_rate,
+            threshold=0.95,  # 95%+ consistency
+            passed=(1 - change_rate) >= 0.95,
+            confidence_interval=(0, 0),
+            sample_size=len(predictions_t1),
+            details={'change_rate': change_rate},
+        )
+
+        self.results.append(result)
+        return result
+
+    def generate_audit_report(
+        self,
+        system_info: Dict,
+        auditor_info: Dict,
+    ) -> str:
+        """감사 보고서 생성"""
+
+        passed_count = sum(1 for r in self.results if r.passed)
+        total_count = len(self.results)
+
+        report = f"""
 # Algorithm Audit Report
 
 ---
@@ -1400,23 +1409,27 @@ class AlgorithmicAuditor:
 
 ---
 
-## 2. ### Summary Results
+## 2. 감사 결과 요약
+
+### Summary Results
 
 - Total Checkpoints: {total_count}
 - Passed: {passed_count}
 - Failed: {total_count - passed_count}
 - Pass Rate: {passed_count/total_count*100 if total_count > 0 else 0:.1f}%
 
-### """
- 
- if passed_count == total_count:
- report += "[PASS] All fairness criteria met.\n"
- elif passed_count / total_count >= 0.8:
- report += "[WARN] Most criteria met, but some improvements required.\n"
- else:
- report += "[FAIL] Multiple fairness criteria failed. Immediate action required.\n"
- 
- report += f"""
+### 종합 의견
+
+"""
+
+        if passed_count == total_count:
+            report += "[PASS] All fairness criteria met.\n"
+        elif passed_count / total_count >= 0.8:
+            report += "[WARN] Most criteria met, but some improvements required.\n"
+        else:
+            report += "[FAIL] Multiple fairness criteria failed. Immediate action required.\n"
+
+        report += f"""
 
 ---
 
@@ -1425,25 +1438,25 @@ class AlgorithmicAuditor:
 | Metric | Measured Value | Threshold | Result | Conf. Interval |
 |--------|--------|------|------|----------|
 """
- 
- for result in self.results:
- status = "[PASS] Pass" if result.passed else "[FAIL] Fail"
- ci = f"[{result.confidence_interval[0]:.3f}, {result.confidence_interval[1]:.3f}]" if result.confidence_interval != (0, 0) else "-"
- 
- threshold_str = f">= {result.threshold}" if "Ratio" in result.metric_name or "Stability" in result.metric_name else f"<= {result.threshold}"
- 
- report += f"| {result.metric_name} | {result.value:.4f} | {threshold_str} | {status} | {ci} |\n"
- 
- report += f"""
+
+        for result in self.results:
+            status = "[PASS] Pass" if result.passed else "[FAIL] Fail"
+            ci = f"[{result.confidence_interval[0]:.3f}, {result.confidence_interval[1]:.3f}]" if result.confidence_interval != (0, 0) else "-"
+
+            threshold_str = f">= {result.threshold}" if "Ratio" in result.metric_name or "Stability" in result.metric_name else f"<= {result.threshold}"
+
+            report += f"| {result.metric_name} | {result.value:.4f} | {threshold_str} | {status} | {ci} |\n"
+
+        report += f"""
 
 ---
 
 ## 4. Detailed Analysis
 
 """
- 
- for i, result in enumerate(self.results, 1):
- report += f"""
+
+        for i, result in enumerate(self.results, 1):
+            report += f"""
 ### 4.{i} {result.metric_name}
 
 Measured Value: {result.value:.4f} 
@@ -1452,30 +1465,30 @@ Result: {'Pass' if result.passed else 'Fail'}
 Sample Size: {result.sample_size:,}
 
 """
- 
- if 'group_rates' in result.details:
- report += "Group Selection Rates:\n\n"
- report += "| Group | Rate | Sample Size |\n|------|--------|--------|\n"
- for group, stats in result.details['group_rates'].items():
- report += f"| {group} | {stats['rate']:.4f} | {stats['n']:,} |\n"
- report += "\n"
- 
- report += f"""
+
+            if 'group_rates' in result.details:
+                report += "Group Selection Rates:\n\n"
+                report += "| Group | Rate | Sample Size |\n|------|--------|--------|\n"
+                for group, stats in result.details['group_rates'].items():
+                    report += f"| {group} | {stats['rate']:.4f} | {stats['n']:,} |\n"
+                report += "\n"
+
+        report += f"""
 ---
 
 ## 5. Recommendations
 
 """
- 
- failed_results = [r for r in self.results if not r.passed]
- 
- if failed_results:
- for result in failed_results:
- report += f"- {result.metric_name}: Threshold not met. Re-training or bias mitigation recommended.\n"
- else:
- report += "- Currently within thresholds; continuous monitoring recommended.\n"
- 
- report += f"""
+
+        failed_results = [r for r in self.results if not r.passed]
+
+        if failed_results:
+            for result in failed_results:
+                report += f"- {result.metric_name}: Threshold not met. Re-training or bias mitigation recommended.\n"
+        else:
+            report += "- Currently within thresholds; continuous monitoring recommended.\n"
+
+        report += f"""
 
 ---
 
@@ -1493,13 +1506,13 @@ Date: {auditor_info.get('audit_date', '')}
 
 *This report is retained for 5 years per Article 15.*
 """
- 
- return report
+
+        return report
 \end{lstlisting}
 
 
 %----------------------------------------------------------
-\section{감사 Response 및 후속 관리}
+\section{감사 대응 및 후속 관리}
 \label{sec:11.4}
 
 \subsection{지적사항 관리}
@@ -1511,7 +1524,7 @@ Date: {auditor_info.get('audit_date', '')}
 \label{tab:finding_classification}
 \begin{tabularx}{\textwidth}{p{2cm}p{3cm}X}
 \toprule
-\textbf{등급} & \textbf{Definition} & \textbf{Response 기한} \\
+\textbf{등급} & \textbf{정의} & \textbf{대응 기한} \\
 \midrule
 Critical & 
 즉각적인 리스크; 규제 위반; 
@@ -1571,7 +1584,7 @@ Observation &
 \hline
 목표 완료일 & \\
 \hline
-필요 Resource & \\
+필요 자원 & \\
 \hline
 검증 방법 & \\
 \hline
@@ -1602,13 +1615,13 @@ Observation &
 실시간/일간 & 
 성능, 공정성 메트릭 자동 수집 및 임계값 알림 \\
 \midrule
-자가 Check & 
+자가 점검 & 
 분기별 & 
-시스템 담당자의 체크리스트 based 자가 Check \\
+시스템 담당자의 체크리스트 기반 자가 점검 \\
 \midrule
 샘플 감사 & 
 반기별 & 
-무작위 선정된 System/결정에 대한 상세 검토 \\
+무작위 선정된 시스템/결정에 대한 상세 검토 \\
 \midrule
 내부 감사 & 
 연간 & 
@@ -1618,9 +1631,9 @@ Observation &
 2년 주기 & 
 독립 기관의 인증 또는 보증 감사 \\
 \midrule
-규제 Response & 
+규제 대응 & 
 수시 & 
-규제 기관 요청 시 즉시 Response \\
+규제 기관 요청 시 즉시 대응 \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -1638,7 +1651,7 @@ Observation &
  개선점을 발굴하며, 이해관계자 신뢰를 제공하는 핵심 메커니즘이다.
  
  \item \textbf{감사 유형}: 
- 자가 Check, 내부 감사, 외부 감사, 규제 감사 등 
+ 자가 점검, 내부 감사, 외부 감사, 규제 감사 등 
  다양한 유형이 있으며, 조합하여 활용한다.
  
  \item \textbf{내부 감사}: 

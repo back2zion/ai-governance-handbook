@@ -269,6 +269,8 @@ class AgentAction:
             data.encode()
         ).hexdigest()
 
+from collections import Counter, defaultdict
+
 class MultiAgentAuditTrail:
     """
     Comprehensive audit trail for multi-agent systems.
@@ -342,7 +344,6 @@ class MultiAgentAuditTrail:
     def detect_anomalies(self) -> List[Dict]:
         """Detect anomalous patterns in agent behavior"""
         anomalies = []
-        from collections import Counter, defaultdict
 
         # Check for excessive actions by single agent
         agent_counts = Counter(a.agent_id for a in self.actions)

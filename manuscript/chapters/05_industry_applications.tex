@@ -25,9 +25,9 @@ AI 거버넌스 적용 방법과 고려사항을 다룬다.
 
 금융 산업은 AI 거버넌스 측면에서 가장 엄격한 규제를 받는 분야 중 하나이다. 
 금융 AI는 개인의 경제적 기회에 직접적인 영향을 미치므로, 
-Fairness과 투명성에 대한 요구가 특히 높다.
+공정성과 투명성에 대한 요구가 특히 높다.
 
-\paragraph{주요 규제 및 Guide라인}
+\paragraph{주요 규제 및 가이드라인}
 
 \begin{table}[htbp]
 \centering
@@ -35,25 +35,25 @@ Fairness과 투명성에 대한 요구가 특히 높다.
 \label{tab:financial_regulations}
 \begin{tabularx}{\textwidth}{p{3.5cm}p{3cm}X}
 \toprule
-\textbf{규제/Guide라인} & \textbf{관할} & \textbf{AI 관련 핵심 내용} \\
+\textbf{규제/가이드라인} & \textbf{관할} & \textbf{AI 관련 핵심 내용} \\
 \midrule
 신용정보의 이용 및 보호에 관한 법률 & 
 한국 & 
-신용평가 시 성별, 출신 지역 등 사용 제한; Automation된 평가에 대한 설명 요구권 (제36조의2) \\
+신용평가 시 성별, 출신 지역 등 사용 제한; 자동화된 평가에 대한 설명 요구권 (제36조의2) \\
 \midrule
-금융분야 AI Guide라인 (금융위원회, 2021) & 
+금융분야 AI 가이드라인 (금융위원회, 2021) & 
 한국 & 
 AI 활용 원칙, 내부제어, 소비자 보호, 설명가능성 요구 \\
 \midrule
-AI 기본법 시행령 & 
+AI 기본법 및 시행령 & 
 한국 & 
-대출.신용평가를 고위험 AI로 분류 (제10조); 공정성.투명성 요구 \\
+대출.신용평가를 고영향 AI로 분류 (제2조); 공정성.투명성 요구 \\
 \midrule
 EU AI Act & 
 EU & 
 신용평가, 보험 리스크 평가를 고위험 AI로 분류 (Annex III) \\
 \midrule
-SR 11-7 (Model 리스크 관리) & 
+SR 11-7 (모델 리스크 관리) & 
 미국 (Fed/OCC) & 
 모델 리스크 관리, 독립적 검증, 문서화 요구 \\
 \midrule
@@ -65,14 +65,14 @@ Fair Lending Laws (ECOA, FHA) &
 \end{table}
 
 
-\paragraph{금융위원회 AI Guide라인 핵심 Principle}
+\paragraph{금융위원회 AI 가이드라인 핵심 원칙}
 
-금융위원회의 ``금융분야 AI(AI) Guide라인''(2021)은 
+금융위원회의 ``금융분야 인공지능(AI) 가이드라인''(2021)은 
 다음 다섯 가지 원칙을 제시한다:
 
 \begin{enumerate}
  \item \textbf{공정성}: AI 알고리즘이 특정 집단에 불합리한 차별을 초래하지 않도록 관리
- \item \textbf{설명가능성}: 소비자가 AI based 결정 주요 요인을 이해할 수 있도록 설명 제공
+ \item \textbf{설명가능성}: 소비자가 AI 기반 결정의 주요 요인을 이해할 수 있도록 설명 제공
  \item \textbf{책임성}: AI 활용에 대한 명확한 책임 체계 구축
  \item \textbf{안전성}: AI 시스템의 보안 및 안정적 운영 보장
  \item \textbf{투명성}: AI 활용 사실 및 범위에 대한 고객 고지
@@ -88,7 +88,7 @@ Fair Lending Laws (ECOA, FHA) &
 \label{tab:financial_ai_risks}
 \begin{tabularx}{\textwidth}{p{2.5cm}p{3cm}p{3cm}X}
 \toprule
-\textbf{활용 Case} & \textbf{주요 리스크} & \textbf{영항받는 집단} & \textbf{거버넌스 중점 사항} \\
+\textbf{활용 사례} & \textbf{주요 리스크} & \textbf{영향받는 집단} & \textbf{거버넌스 중점 사항} \\
 \midrule
 신용평가 & 
 역사적 차별 재생산, 프록시 차별 & 
@@ -96,14 +96,14 @@ Fair Lending Laws (ECOA, FHA) &
 공정성 평가 필수, 대안 데이터 사용 시 주의, 설명 제공 \\
 \midrule
 대출 심사 & 
-차별적 승인/거절, 금리 Differential & 
+차별적 승인/거절, 금리 차별 & 
 소수 집단, 여성, 고령자 & 
 4/5 규칙 적용, Adverse Action 설명, 인간 검토 \\
 \midrule
 보험 인수/가격 & 
-건강 상태, 유전 정보 based 차별 & 
+건강 상태, 유전 정보 기반 차별 & 
 만성질환자, 장애인 & 
-금지 변수 명확화, 가격 Differential 근거 투명화 \\
+금지 변수 명확화, 가격 차등 근거 투명화 \\
 \midrule
 이상거래 탐지 (FDS) & 
 특정 집단 과탐지, 정상 거래 차단 & 
@@ -116,7 +116,7 @@ FPR 집단별 분석, 이의 제기 절차 \\
 적합성 평가, 리스크 고지, 인간 감독 \\
 \midrule
 고객 서비스 (챗봇) & 
-오정보, 취약 고객 Response 미흡 & 
+오정보, 취약 고객 응대 미흡 & 
 고령자, 장애인 & 
 에스컬레이션 절차, 정확성 모니터링 \\
 \bottomrule
@@ -132,7 +132,7 @@ FPR 집단별 분석, 이의 제기 절차 \\
 
 \paragraph{신용평가 모델 공정성 평가 프레임워크}
 
-\begin{lstlisting}[language=Python, caption={Financial AI Fairness Evaluation}, label={lst:financial_fairness}]
+\begin{lstlisting}[language=Python, caption={금융 AI 공정성 평가 도구}, label={lst:financial_fairness}]
 class FinancialAIFairnessEvaluator:
     """Evaluates 4/5 rule and Adverse Impact for Financial AI."""
     def __init__(self, protected_attrs=['gender', 'age', 'region']):
@@ -167,53 +167,53 @@ class FinancialAIFairnessEvaluator:
 \label{tab:financial_checklist}
 \begin{tabularx}{\textwidth}{|p{0.5cm}|X|p{1.5cm}|p{3cm}|}
 \hline
-\textbf{No.} & \textbf{Check 항목} & \textbf{결과} & \textbf{근거 규정} \\
+\textbf{No.} & \textbf{점검 항목} & \textbf{결과} & \textbf{근거 규정} \\
 \hline
 \multicolumn{4}{|c|}{\textbf{1. 사전 승인}} \\
 \hline
-1.1 & AI 모델 사용 목적 및 범위 정의 & \checkmark / \times & 금융위 Guide라인 \\
+1.1 & AI 모델 사용 목적 및 범위 정의 & \checkmark / \times & 금융위 가이드라인 \\
 \hline
 1.2 & 리스크 평가 수행 (MRM 관점) & \checkmark / \times & SR 11-7 \\
 \hline
 1.3 & 금지 변수 사용 여부 확인 & \checkmark / \times & 신용정보법 \\
 \hline
-1.4 & 프록시 차별 리스크 평가 & \checkmark / \times & ECOA, 금융위 Guide라인 \\
+1.4 & 프록시 차별 리스크 평가 & \checkmark / \times & ECOA, 금융위 가이드라인 \\
 \hline
 \multicolumn{4}{|c|}{\textbf{2. 공정성 평가}} \\
 \hline
-2.1 & Adverse Impact 분석 (4/5 규칙) & \checkmark / \times & ECOA, 금융위 Guide라인 \\
+2.1 & Adverse Impact 분석 (4/5 규칙) & \checkmark / \times & ECOA, 금융위 가이드라인 \\
 \hline
-2.2 & 집단별 성능 차이 분석 & \checkmark / \times & 금융위 Guide라인 \\
+2.2 & 집단별 성능 차이 분석 & \checkmark / \times & 금융위 가이드라인 \\
 \hline
 2.3 & Calibration 분석 & \checkmark / \times & SR 11-7 \\
 \hline
-2.4 & 편향 완화 조치 적용 (필요 시) & \checkmark / \times & 금융위 Guide라인 \\
+2.4 & 편향 완화 조치 적용 (필요 시) & \checkmark / \times & 금융위 가이드라인 \\
 \hline
 \multicolumn{4}{|c|}{\textbf{3. 설명가능성}} \\
 \hline
-3.1 & 개별 결정 설명 생성 가능 & \checkmark / \times & 신용정보법 36조의2 \\
+3.1 & 개별 결정 설명 생성 가능 & \checkmark / \times & 신용정보법 제36조의2 \\
 \hline
 3.2 & Adverse Action Notice 템플릿 준비 & \checkmark / \times & ECOA Regulation B \\
 \hline
-3.3 & 고객 문의 Response 절차 수립 & \checkmark / \times & 금융위 Guide라인 \\
+3.3 & 고객 문의 대응 절차 수립 & \checkmark / \times & 금융위 가이드라인 \\
 \hline
-\multicolumn{4}{|c|}{\textbf{4. 내부 Control}} \\
+\multicolumn{4}{|c|}{\textbf{4. 내부 통제}} \\
 \hline
 4.1 & 모델 검증 (독립적 2차 검증) & \checkmark / \times & SR 11-7 \\
 \hline
 4.2 & 모델 인벤토리 등록 & \checkmark / \times & SR 11-7 \\
 \hline
-4.3 & 인간 감독 체계 구축 & \checkmark / \times & 시행령 14 \\
+4.3 & 인간 감독 체계 구축 & \checkmark / \times & AI 기본법 제34조 \\
 \hline
 4.4 & 모니터링 체계 구축 & \checkmark / \times & SR 11-7 \\
 \hline
 \multicolumn{4}{|c|}{\textbf{5. 문서화}} \\
 \hline
-5.1 & 모델 카드 작성 & \checkmark / \times & 시행령 15 \\
+5.1 & 모델 카드 작성 & \checkmark / \times & AI 기본법 제34조 \\
 \hline
-5.2 & 공정성 평가 Report 작성 & \checkmark / \times & 시행령 15 \\
+5.2 & 공정성 평가 보고서 작성 & \checkmark / \times & AI 기본법 제34조 \\
 \hline
-5.3 & 5년 보관 체계 확립 & \checkmark / \times & 시행령 15 \\
+5.3 & 5년 보관 체계 확립 & \checkmark / \times & AI 기본법 제34조 \\
 \hline
 \end{tabularx}
 \end{table}
@@ -301,7 +301,7 @@ FINRA의 2026년 보고서와 금융위원회의 개정 가이드라인을 종�
 
 의료 AI는 환자의 생명과 건강에 직접적인 영향을 미치므로, 
 안전성 유효성에 대한 엄격한 규제를 받는다. 
-동시에 의료 데이터의 민감성으로 인해 Privacy 보호 요구도 높다.
+동시에 의료 데이터의 민감성으로 인해 프라이버시 보호 요구도 높다.
 
 \begin{table}[htbp]
 \centering
@@ -309,13 +309,13 @@ FINRA의 2026년 보고서와 금융위원회의 개정 가이드라인을 종�
 \label{tab:healthcare_regulations}
 \begin{tabularx}{\textwidth}{p{3.5cm}p{2.5cm}X}
 \toprule
-\textbf{규제/Guide라인} & \textbf{관할} & \textbf{AI 관련 핵심 내용} \\
+\textbf{규제/가이드라인} & \textbf{관할} & \textbf{AI 관련 핵심 내용} \\
 \midrule
 의료기기법 & 
 한국 & 
-AI based 의료기기 허가/인증; SaMD(Software as a Medical Device) 규제 \\
+AI 기반 의료기기 허가/인증; SaMD(Software as a Medical Device) 규제 \\
 \midrule
-빅데이터 및 AI based 의료기기 허가심사 Guide라인 (식약처, 2024) & 
+빅데이터 및 AI 기반 의료기기 허가심사 가이드라인 (식약처, 2024) & 
 한국 & 
 임상적 유효성, 알고리즘 검증, 학습 데이터 요구사항 \\
 \midrule
@@ -327,9 +327,9 @@ AI based 의료기기 허가/인증; SaMD(Software as a Medical Device) 규제 \
 한국 & 
 인체유래물, 유전정보 연구 규제; IRB 승인 \\
 \midrule
-AI 기본법 시행령 & 
+AI 기본법 및 시행령 & 
 한국 & 
-의료를 고위험 AI로 분류 (제10조) \\
+의료를 고영향 AI로 분류 (제2조) \\
 \midrule
 EU AI Act & 
 EU & 
@@ -349,13 +349,13 @@ Protected Health Information (PHI) 보호 \\
 
 \paragraph{의료기기로서의 AI 분류}
 
-한국 식품의약품안전처는 AI based 소프트웨어를 
+한국 식품의약품안전처는 AI 기반 소프트웨어를 
 의료기기로 분류하는 기준을 제시하고 있다:
 
 \begin{itemize}
  \item \textbf{의료기기 해당}: 
  질병 진단, 예후 예측, 치료 계획 수립, 의료 영상 분석 등 
- 의료 목적의 의사결정을 Support하는 AI
+ 의료 목적의 의사결정을 지원하는 AI
  
  \item \textbf{의료기기 비해당}: 
  행정 업무 자동화, 일정 관리, 일반 건강 정보 제공 등 
@@ -372,7 +372,7 @@ Protected Health Information (PHI) 보호 \\
 \label{tab:healthcare_ai_cases}
 \begin{tabularx}{\textwidth}{p{2.5cm}p{2.5cm}p{2.5cm}X}
 \toprule
-\textbf{활용 Case} & \textbf{리스크 등급} & \textbf{주요 리스크} & \textbf{거버넌스 중점 사항} \\
+\textbf{활용 사례} & \textbf{리스크 등급} & \textbf{주요 리스크} & \textbf{거버넌스 중점 사항} \\
 \midrule
 의료 영상 진단 (X-ray, CT, MRI) & 
 고위험 (Class III) & 
@@ -384,15 +384,15 @@ Protected Health Information (PHI) 보호 \\
 암 오진, 과잉/과소 치료 & 
 다기관 검증, 병리 전문의 검토 필수, 불확실성 표시 \\
 \midrule
-임상 의사결정 Support (CDSS) & 
+임상 의사결정 지원 (CDSS) & 
 중-고위험 & 
 부적절 권고, 알림 피로 & 
 의료진 최종 결정권, 권고 근거 설명, 오버라이드 추적 \\
 \midrule
 환자 리스크 예측 (패혈증, 재입원 등) & 
 중위험 & 
-FN으로 인한 조기 개입 실패, FP로 인한 Resource 낭비 & 
-임계값 Setup 근거, 집단별 성능, 조기 경보 프로토콜 \\
+FN으로 인한 조기 개입 실패, FP로 인한 자원 낭비 & 
+임계값 설정 근거, 집단별 성능, 조기 경보 프로토콜 \\
 \midrule
 신약 개발 (분자 설계, 후보 물질 탐색) & 
 연구 단계 & 
@@ -402,7 +402,7 @@ FN으로 인한 조기 개입 실패, FP로 인한 Resource 낭비 &
 정신건강 평가 & 
 고위험 & 
 자살 리스크 예측 실패, 낙인 효과 & 
-극도의 민감성, 인간 전문가 개입 필수, Privacy 강화 \\
+극도의 민감성, 인간 전문가 개입 필수, 프라이버시 강화 \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -424,303 +424,318 @@ FN으로 인한 조기 개입 실패, FP로 인한 Resource 낭비 &
  학습 데이터의 대표성 확보
  
  \item \textbf{의료진-AI 협력}: 
- AI를 대체가 아닌 보조 Tool로 포지셔닝; 
- 의료진의 전문성 AI의 장점 결합
+ AI를 대체가 아닌 보조 도구로 포지셔닝; 
+ 의료진의 전문성과 AI의 장점 결합
  
  \item \textbf{환자 자율성(Patient Autonomy)}: 
  AI 활용에 대한 충분한 설명과 동의; 
- AI based 결정 거부 권리 보장
+ AI 기반 결정 거부 권리 보장
 \end{enumerate}
 
 
 \subsection{의료 AI 검증 프레임워크}
 \label{sec:5.2.3}
 
-\begin{lstlisting}[language=Python, caption={Healthcare AI Validation Framework}, label={lst:healthcare_validation}]
+\begin{lstlisting}[language=Python, caption={의료 AI 임상 검증 프레임워크}, label={lst:healthcare_validation}]
 from dataclasses import dataclass, field
 from typing import Dict, List, Optional, Tuple
 import numpy as np
 from sklearn.metrics import (
- roc_auc_score, precision_recall_curve, 
- confusion_matrix, accuracy_score
+    roc_auc_score, precision_recall_curve,
+    confusion_matrix, accuracy_score
 )
 
 @dataclass
 class ClinicalValidationConfig:
- """Healthcare AI Clinical Setup"""
- 
- # Analysis Target
- subgroups: List[str] = field(default_factory=lambda: [
- 'sex', # 
- 'age_group', # 
- 'ethnicity', # / 
- 'comorbidity', # 'device_type', # ( AI)
- 'institution', # Institution ( Institution )
- ])
- 
- # Performance 
- min_sensitivity: float = 0.90 # Minimum 
- min_specificity: float = 0.80 # Minimum 
- max_subgroup_gap: float = 0.10 # Performance 
- 
- # Interval
- confidence_level: float = 0.95
+    """의료 AI 임상 검증 설정"""
+
+    # 분석 대상 하위집단
+    subgroups: List[str] = field(default_factory=lambda: [
+        'sex',          # 성별
+        'age_group',    # 연령대
+        'ethnicity',    # 인종/민족
+        'comorbidity',  # 동반질환 유무
+        'device_type',  # 촬영 장비 유형 (영상 AI의 경우)
+        'institution',  # 의료기관 (외부 기관 검증용)
+    ])
+
+    # 성능 기준
+    min_sensitivity: float = 0.90   # 최소 민감도
+    min_specificity: float = 0.80   # 최소 특이도
+    max_subgroup_gap: float = 0.10  # 하위집단 간 성능 격차 허용치
+
+    # 신뢰구간
+    confidence_level: float = 0.95
 
 
 class MedicalAIValidator:
- """
- Healthcare AI Tool
- 
- Guide , FDA GMLP Compliance Clinical Assessment 
- """
- 
- def __init__(self, config: Optional[ClinicalValidationConfig] = None):
- self.config = config or ClinicalValidationConfig()
- 
- def evaluate_diagnostic_performance(
- self,
- y_true: np.ndarray,
- y_prob: np.ndarray,
- operating_point: Optional[float] = None,
- ) -> Dict:
- """
- AI Performance Assessment
- 
- , , PPV, NPV 95% Interval Calculation
- """
- 
- # AUC
- auc = roc_auc_score(y_true, y_prob)
- 
- # operating point (Youden's J)
- if operating_point is None:
- precision, recall, thresholds = precision_recall_curve(y_true, y_prob)
- # Sensitivity-Specificity based fpr_tpr_thresholds = self._calculate_roc_points(y_true, y_prob)
- operating_point = self._find_optimal_threshold(fpr_tpr_thresholds)
- 
- # y_pred = (y_prob >= operating_point).astype(int)
- tn, fp, fn, tp = confusion_matrix(y_true, y_pred).ravel()
- 
- # Major 
- sensitivity = tp / (tp + fn) if (tp + fn) > 0 else 0
- specificity = tn / (tn + fp) if (tn + fp) > 0 else 0
- ppv = tp / (tp + fp) if (tp + fp) > 0 else 0
- npv = tn / (tn + fn) if (tn + fn) > 0 else 0
- 
- # 95% Interval (Wilson score interval)
- sensitivity_ci = self._wilson_ci(tp, tp + fn)
- specificity_ci = self._wilson_ci(tn, tn + fp)
- ppv_ci = self._wilson_ci(tp, tp + fp)
- npv_ci = self._wilson_ci(tn, tn + fn)
- 
- return {
- 'auc': auc,
- 'operating_point': operating_point,
- 'sensitivity': {'value': sensitivity, 'ci_95': sensitivity_ci},
- 'specificity': {'value': specificity, 'ci_95': specificity_ci},
- 'ppv': {'value': ppv, 'ci_95': ppv_ci},
- 'npv': {'value': npv, 'ci_95': npv_ci},
- 'confusion_matrix': {'tn': tn, 'fp': fp, 'fn': fn, 'tp': tp},
- 'meets_sensitivity_threshold': sensitivity >= self.config.min_sensitivity,
- 'meets_specificity_threshold': specificity >= self.config.min_specificity,
- }
- 
- def evaluate_subgroup_performance(
- self,
- y_true: np.ndarray,
- y_prob: np.ndarray,
- subgroup_data: Dict[str, np.ndarray],
- operating_point: float,
- ) -> Dict:
- """
- Performance Analysis
- 
- Equity Assessment: , , Performance Analysis
- """
- 
- results = {}
- 
- for subgroup_name, subgroup_labels in subgroup_data.items():
- unique_groups = np.unique(subgroup_labels)
- group_performance = {}
- 
- for group in unique_groups:
- mask = subgroup_labels == group
- if mask.sum() < 30: # Minimum Number of samples
- continue
- 
- group_y_true = y_true[mask]
- group_y_prob = y_prob[mask]
- 
- perf = self.evaluate_diagnostic_performance(
- group_y_true, group_y_prob, operating_point
- )
- 
- group_performance[str(group)] = {
- 'n': mask.sum(),
- 'sensitivity': perf['sensitivity']['value'],
- 'specificity': perf['specificity']['value'],
- 'auc': perf['auc'],
- }
- 
- # Performance Analysis
- if len(group_performance) >= 2:
- sensitivities = [g['sensitivity'] for g in group_performance.values()]
- specificities = [g['specificity'] for g in group_performance.values()]
- 
- sens_gap = max(sensitivities) - min(sensitivities)
- spec_gap = max(specificities) - min(specificities)
- 
- results[subgroup_name] = {
- 'groups': group_performance,
- 'sensitivity_gap': sens_gap,
- 'specificity_gap': spec_gap,
- 'equity_concern': sens_gap > self.config.max_subgroup_gap or spec_gap > self.config.max_subgroup_gap,
- }
- 
- return results
- 
- def _wilson_ci(
- self,
- successes: int,
- trials: int,
- z: float = 1.96,
- ) -> Tuple[float, float]:
- """Wilson score confidence interval"""
- 
- if trials == 0:
- return (0.0, 0.0)
- 
- p = successes / trials
- denominator = 1 + z2 / trials
- center = (p + z2 / (2 * trials)) / denominator
- margin = z * np.sqrt(p * (1 - p) / trials + z**2 / (4 * trials2)) / denominator
- 
- return (max(0, center - margin), min(1, center + margin))
- 
- def _calculate_roc_points(
- self,
- y_true: np.ndarray,
- y_prob: np.ndarray,
- ) -> List[Tuple[float, float, float]]:
- """ROC Calculation"""
- 
- thresholds = np.unique(y_prob)
- points = []
- 
- for thresh in thresholds:
- y_pred = (y_prob >= thresh).astype(int)
- tn, fp, fn, tp = confusion_matrix(y_true, y_pred).ravel()
- 
- tpr = tp / (tp + fn) if (tp + fn) > 0 else 0
- fpr = fp / (fp + tn) if (fp + tn) > 0 else 0
- 
- points.append((fpr, tpr, thresh))
- 
- return points
- 
- def _find_optimal_threshold(
- self,
- roc_points: List[Tuple[float, float, float]],
- ) -> float:
- """Youden's J statistic based """
- 
- best_j = -1
- best_thresh = 0.5
- 
- for fpr, tpr, thresh in roc_points:
- j = tpr - fpr # Youden's J
- if j > best_j:
- best_j = j
- best_thresh = thresh
- 
- return best_thresh
- 
- def generate_clinical_validation_report(
- self,
- model_name: str,
- indication: str,
- performance: Dict,
- subgroup_analysis: Dict,
- ) -> str:
- """ Clinical Report Generation"""
- 
- report = f"""
-# Healthcare AI Clinical ReportModel : {model_name} : {indication} : Data AI based Healthcare Guide 
+    """
+    의료 AI 임상 검증 도구
+
+    식약처 가이드라인 및 FDA GMLP 준수를 위한 임상 성능 평가를 지원합니다.
+    """
+
+    def __init__(self, config: Optional[ClinicalValidationConfig] = None):
+        self.config = config or ClinicalValidationConfig()
+
+    def evaluate_diagnostic_performance(
+        self,
+        y_true: np.ndarray,
+        y_prob: np.ndarray,
+        operating_point: Optional[float] = None,
+    ) -> Dict:
+        """
+        진단 AI 성능 평가
+
+        민감도, 특이도, PPV, NPV와 95% 신뢰구간을 계산합니다.
+        """
+
+        # AUC
+        auc = roc_auc_score(y_true, y_prob)
+
+        # 운영 기준점 결정 (Youden's J)
+        if operating_point is None:
+            precision, recall, thresholds = precision_recall_curve(y_true, y_prob)
+            # 민감도-특이도 기반 ROC 좌표 계산
+            fpr_tpr_thresholds = self._calculate_roc_points(y_true, y_prob)
+            operating_point = self._find_optimal_threshold(fpr_tpr_thresholds)
+
+        # 예측 이진화
+        y_pred = (y_prob >= operating_point).astype(int)
+        tn, fp, fn, tp = confusion_matrix(y_true, y_pred).ravel()
+
+        # 주요 지표
+        sensitivity = tp / (tp + fn) if (tp + fn) > 0 else 0
+        specificity = tn / (tn + fp) if (tn + fp) > 0 else 0
+        ppv = tp / (tp + fp) if (tp + fp) > 0 else 0
+        npv = tn / (tn + fn) if (tn + fn) > 0 else 0
+
+        # 95% 신뢰구간 (Wilson score interval)
+        sensitivity_ci = self._wilson_ci(tp, tp + fn)
+        specificity_ci = self._wilson_ci(tn, tn + fp)
+        ppv_ci = self._wilson_ci(tp, tp + fp)
+        npv_ci = self._wilson_ci(tn, tn + fn)
+
+        return {
+            'auc': auc,
+            'operating_point': operating_point,
+            'sensitivity': {'value': sensitivity, 'ci_95': sensitivity_ci},
+            'specificity': {'value': specificity, 'ci_95': specificity_ci},
+            'ppv': {'value': ppv, 'ci_95': ppv_ci},
+            'npv': {'value': npv, 'ci_95': npv_ci},
+            'confusion_matrix': {'tn': tn, 'fp': fp, 'fn': fn, 'tp': tp},
+            'meets_sensitivity_threshold': sensitivity >= self.config.min_sensitivity,
+            'meets_specificity_threshold': specificity >= self.config.min_specificity,
+        }
+
+    def evaluate_subgroup_performance(
+        self,
+        y_true: np.ndarray,
+        y_prob: np.ndarray,
+        subgroup_data: Dict[str, np.ndarray],
+        operating_point: float,
+    ) -> Dict:
+        """
+        하위집단별 성능 분석
+
+        형평성 평가: 성별, 연령대 등 하위집단 간 성능 격차를 분석합니다.
+        """
+
+        results = {}
+
+        for subgroup_name, subgroup_labels in subgroup_data.items():
+            unique_groups = np.unique(subgroup_labels)
+            group_performance = {}
+
+            for group in unique_groups:
+                mask = subgroup_labels == group
+                if mask.sum() < 30:  # 최소 표본 수 미달 시 제외
+                    continue
+
+                group_y_true = y_true[mask]
+                group_y_prob = y_prob[mask]
+
+                perf = self.evaluate_diagnostic_performance(
+                    group_y_true, group_y_prob, operating_point
+                )
+
+                group_performance[str(group)] = {
+                    'n': mask.sum(),
+                    'sensitivity': perf['sensitivity']['value'],
+                    'specificity': perf['specificity']['value'],
+                    'auc': perf['auc'],
+                }
+
+            # 하위집단 간 성능 격차 분석
+            if len(group_performance) >= 2:
+                sensitivities = [g['sensitivity'] for g in group_performance.values()]
+                specificities = [g['specificity'] for g in group_performance.values()]
+
+                sens_gap = max(sensitivities) - min(sensitivities)
+                spec_gap = max(specificities) - min(specificities)
+
+                results[subgroup_name] = {
+                    'groups': group_performance,
+                    'sensitivity_gap': sens_gap,
+                    'specificity_gap': spec_gap,
+                    'equity_concern': sens_gap > self.config.max_subgroup_gap or spec_gap > self.config.max_subgroup_gap,
+                }
+
+        return results
+
+    def _wilson_ci(
+        self,
+        successes: int,
+        trials: int,
+        z: float = 1.96,
+    ) -> Tuple[float, float]:
+        """Wilson score confidence interval"""
+
+        if trials == 0:
+            return (0.0, 0.0)
+
+        z2 = z * z
+        trials2 = trials * trials
+        p = successes / trials
+        denominator = 1 + z2 / trials
+        center = (p + z2 / (2 * trials)) / denominator
+        margin = z * np.sqrt(p * (1 - p) / trials + z**2 / (4 * trials2)) / denominator
+
+        return (max(0, center - margin), min(1, center + margin))
+
+    def _calculate_roc_points(
+        self,
+        y_true: np.ndarray,
+        y_prob: np.ndarray,
+    ) -> List[Tuple[float, float, float]]:
+        """ROC 곡선 좌표 계산"""
+
+        thresholds = np.unique(y_prob)
+        points = []
+
+        for thresh in thresholds:
+            y_pred = (y_prob >= thresh).astype(int)
+            tn, fp, fn, tp = confusion_matrix(y_true, y_pred).ravel()
+
+            tpr = tp / (tp + fn) if (tp + fn) > 0 else 0
+            fpr = fp / (fp + tn) if (fp + tn) > 0 else 0
+
+            points.append((fpr, tpr, thresh))
+
+        return points
+
+    def _find_optimal_threshold(
+        self,
+        roc_points: List[Tuple[float, float, float]],
+    ) -> float:
+        """Youden's J statistic 기반 최적 임계값 탐색"""
+
+        best_j = -1
+        best_thresh = 0.5
+
+        for fpr, tpr, thresh in roc_points:
+            j = tpr - fpr  # Youden's J
+            if j > best_j:
+                best_j = j
+                best_thresh = thresh
+
+        return best_thresh
+
+    def generate_clinical_validation_report(
+        self,
+        model_name: str,
+        indication: str,
+        performance: Dict,
+        subgroup_analysis: Dict,
+    ) -> str:
+        """규제 제출용 임상 검증 보고서 생성"""
+
+        report = f"""
+# 의료 AI 임상 검증 보고서
+
+모델명: {model_name}
+적응증: {indication}
+검증 기준: 식약처 「인공지능(AI) 기반 의료기기 허가·심사 가이드라인」
 
 ---
 
-## 1. Performance
+## 1. 진단 성능
 
-| | | 95% CI | |
+| 지표 | 값 | 95% CI | 기준 충족 |
 |--------|-----|--------|----------|
 | AUC | {performance['auc']:.4f} | - | - |
-| | {performance['sensitivity']['value']:.4f} | [{performance['sensitivity']['ci_95'][0]:.4f}, {performance['sensitivity']['ci_95'][1]:.4f}] | {'[PASS]' if performance['meets_sensitivity_threshold'] else '[FAIL]'} (>={self.config.min_sensitivity}) |
-| | {performance['specificity']['value']:.4f} | [{performance['specificity']['ci_95'][0]:.4f}, {performance['specificity']['ci_95'][1]:.4f}] | {'[PASS]' if performance['meets_specificity_threshold'] else '[FAIL]'} (>={self.config.min_specificity}) |
-| (PPV) | {performance['ppv']['value']:.4f} | [{performance['ppv']['ci_95'][0]:.4f}, {performance['ppv']['ci_95'][1]:.4f}] | - |
-| (NPV) | {performance['npv']['value']:.4f} | [{performance['npv']['ci_95'][0]:.4f}, {performance['npv']['ci_95'][1]:.4f}] | - |
+| 민감도 | {performance['sensitivity']['value']:.4f} | [{performance['sensitivity']['ci_95'][0]:.4f}, {performance['sensitivity']['ci_95'][1]:.4f}] | {'[PASS]' if performance['meets_sensitivity_threshold'] else '[FAIL]'} (>={self.config.min_sensitivity}) |
+| 특이도 | {performance['specificity']['value']:.4f} | [{performance['specificity']['ci_95'][0]:.4f}, {performance['specificity']['ci_95'][1]:.4f}] | {'[PASS]' if performance['meets_specificity_threshold'] else '[FAIL]'} (>={self.config.min_specificity}) |
+| 양성예측도(PPV) | {performance['ppv']['value']:.4f} | [{performance['ppv']['ci_95'][0]:.4f}, {performance['ppv']['ci_95'][1]:.4f}] | - |
+| 음성예측도(NPV) | {performance['npv']['value']:.4f} | [{performance['npv']['ci_95'][0]:.4f}, {performance['npv']['ci_95'][1]:.4f}] | - |
 
-### | | | |
-|--|----------|----------|
-| | {performance['confusion_matrix']['tp']} (TP) | {performance['confusion_matrix']['fn']} (FN) |
-| | {performance['confusion_matrix']['fp']} (FP) | {performance['confusion_matrix']['tn']} (TN) |
+### 혼동 행렬
+
+| 구분 | 예측 양성 | 예측 음성 |
+|------|----------|----------|
+| 실제 양성 | {performance['confusion_matrix']['tp']} (TP) | {performance['confusion_matrix']['fn']} (FN) |
+| 실제 음성 | {performance['confusion_matrix']['fp']} (FP) | {performance['confusion_matrix']['tn']} (TN) |
 
 ---
 
-## 2. Analysis ( Equity)
+## 2. 하위집단 분석 (형평성 평가)
 
 """
- 
- equity_concerns = []
- 
- for subgroup, result in subgroup_analysis.items():
- report += f"### {subgroup}\n\n"
- 
- if result.get('equity_concern', False):
- equity_concerns.append(subgroup)
- report += f"[WARN]Equity : Performance ({self.config.max_subgroup_gap:.0%}) \n\n"
- 
- report += "| | N | | | AUC |\n"
- report += "|------|---|--------|--------|-----|\n"
- 
- for group, stats in result.get('groups', {}).items():
- report += f"| {group} | {stats['n']} | {stats['sensitivity']:.4f} | {stats['specificity']:.4f} | {stats['auc']:.4f} |\n"
- 
- report += f"\n- : {result['sensitivity_gap']:.4f}\n"
- report += f"- : {result['specificity_gap']:.4f}\n\n"
- 
- report += """
+
+        equity_concerns = []
+
+        for subgroup, result in subgroup_analysis.items():
+            report += f"### {subgroup}\n\n"
+
+            if result.get('equity_concern', False):
+                equity_concerns.append(subgroup)
+                report += f"[WARN] 형평성 우려: 하위집단 간 성능 격차가 허용치({self.config.max_subgroup_gap:.0%})를 초과했습니다.\n\n"
+
+            report += "| 그룹 | N | 민감도 | 특이도 | AUC |\n"
+            report += "|------|---|--------|--------|-----|\n"
+
+            for group, stats in result.get('groups', {}).items():
+                report += f"| {group} | {stats['n']} | {stats['sensitivity']:.4f} | {stats['specificity']:.4f} | {stats['auc']:.4f} |\n"
+
+            report += f"\n- 민감도 격차: {result['sensitivity_gap']:.4f}\n"
+            report += f"- 특이도 격차: {result['specificity_gap']:.4f}\n\n"
+
+        report += """
 ---
 
-## 3. Assessment """
- 
- if not performance['meets_sensitivity_threshold']:
- report += "[FAIL] : Impact \n\n"
- 
- if not performance['meets_specificity_threshold']:
- report += "[WARN] : Addition \n\n"
- 
- if equity_concerns:
- report += f"[WARN] Equity : {', '.join(equity_concerns)} Performance \n\n"
- 
- if (performance['meets_sensitivity_threshold'] and 
- performance['meets_specificity_threshold'] and 
- not equity_concerns):
- report += "[PASS] Clinical **\n\n"
- 
- report += """
----
+## 3. 종합 평가
 
-## 4. 1. AI Healthcare Tool , Final Healthcare .
-2. Learning Data , Performance .
-3. Clinical AI days , Healthcare Decision .
-
----
-
-* Report 15 5years .*
 """
- 
- return report
+
+        if not performance['meets_sensitivity_threshold']:
+            report += "[FAIL] 민감도 기준 미달: 위음성(질환 누락)의 임상적 영향이 크므로 배포 전 개선이 필요합니다.\n\n"
+
+        if not performance['meets_specificity_threshold']:
+            report += "[WARN] 특이도 기준 미달: 위양성으로 인한 추가 확진 검사 부담이 증가할 수 있습니다.\n\n"
+
+        if equity_concerns:
+            report += f"[WARN] 형평성 우려: {', '.join(equity_concerns)} 하위집단에서 성능 격차가 확인되었습니다.\n\n"
+
+        if (performance['meets_sensitivity_threshold'] and
+                performance['meets_specificity_threshold'] and
+                not equity_concerns):
+            report += "[PASS] **모든 임상 검증 기준을 충족했습니다.**\n\n"
+
+        report += """
+---
+
+## 4. 사용상 주의사항
+
+1. 본 AI는 의료진의 진단을 보조하는 도구이며, 최종 진단 책임은 의료진에게 있습니다.
+2. 학습 데이터 분포를 벗어난 환자군에서는 성능이 보장되지 않습니다.
+3. 임상 도입 후에도 AI 성능을 정기적으로 모니터링하고, 의료진의 최종 의사결정 권한을 유지해야 합니다.
+
+---
+
+*본 보고서는 AI 기본법 제34조의 문서 작성·보관 의무에 따라 보관됩니다(내부 기준 5년).*
+"""
+
+        return report
 \end{lstlisting}
 
 
@@ -733,7 +748,7 @@ class MedicalAIValidator:
 \label{tab:healthcare_checklist}
 \begin{tabularx}{\textwidth}{|p{0.5cm}|X|p{1.5cm}|p{3cm}|}
 \hline
-\textbf{No.} & \textbf{Check 항목} & \textbf{결과} & \textbf{근거 규정} \\
+\textbf{No.} & \textbf{점검 항목} & \textbf{결과} & \textbf{근거 규정} \\
 \hline
 \multicolumn{4}{|c|}{\textbf{1. 규제 분류}} \\
 \hline
@@ -741,13 +756,13 @@ class MedicalAIValidator:
 \hline
 1.2 & 리스크 등급 분류 (Class I/II/III) & \checkmark / \times & 의료기기법 \\
 \hline
-1.3 & 허가/인증 경로 결정 & \checkmark / \times & 식약처 Guide라인 \\
+1.3 & 허가/인증 경로 결정 & \checkmark / \times & 식약처 가이드라인 \\
 \hline
-\multicolumn{4}{|c|}{\textbf{2. 데이터 및 Learning}} \\
+\multicolumn{4}{|c|}{\textbf{2. 데이터 및 학습}} \\
 \hline
 2.1 & IRB 승인 (해당 시) & \checkmark / \times & 생명윤리법 \\
 \hline
-2.2 & 학습 데이터 대표성 확보 & \checkmark / \times & 식약처 Guide라인 \\
+2.2 & 학습 데이터 대표성 확보 & \checkmark / \times & 식약처 가이드라인 \\
 \hline
 2.3 & 데이터 품질 관리 & \checkmark / \times & GMLP \\
 \hline
@@ -755,21 +770,21 @@ class MedicalAIValidator:
 \hline
 \multicolumn{4}{|c|}{\textbf{3. 임상 검증}} \\
 \hline
-3.1 & 분석적 검증 수행 & \checkmark / \times & 식약처 Guide라인 \\
+3.1 & 분석적 검증 수행 & \checkmark / \times & 식약처 가이드라인 \\
 \hline
-3.2 & 임상적 검증 수행 & \checkmark / \times & 식약처 Guide라인 \\
+3.2 & 임상적 검증 수행 & \checkmark / \times & 식약처 가이드라인 \\
 \hline
 3.3 & 하위 집단 성능 분석 & \checkmark / \times & 건강 형평성 \\
 \hline
-3.4 & 다기관 검증 (해당 시) & \checkmark / \times & 식약처 Guide라인 \\
+3.4 & 다기관 검증 (해당 시) & \checkmark / \times & 식약처 가이드라인 \\
 \hline
 \multicolumn{4}{|c|}{\textbf{4. 안전 및 유효성}} \\
 \hline
-4.1 & 민감도/특이도 기준 충족 & \checkmark / \times & 식약처 Guide라인 \\
+4.1 & 민감도/특이도 기준 충족 & \checkmark / \times & 식약처 가이드라인 \\
 \hline
 4.2 & 사용 목적 명확화 & \checkmark / \times & 의료기기법 \\
 \hline
-4.3 & 의료진 최종 결정 보장 & \checkmark / \times & 시행령 14 \\
+4.3 & 의료진 최종 결정 보장 & \checkmark / \times & AI 기본법 제34조 \\
 \hline
 4.4 & 불확실성 표시 기능 & \checkmark / \times & GMLP \\
 \hline
@@ -785,27 +800,27 @@ class MedicalAIValidator:
 \end{table}
 
 %----------------------------------------------------------
-\section{Public 부문 (Public Sector)}
+\section{공공 부문 (Public Sector)}
 \label{sec:5.3}
 
-\subsection{Public AI의 규제 환경 및 Principle}
+\subsection{공공 AI의 규제 환경 및 원칙}
 \label{sec:5.3.1}
 
-공공 부문에서의 AI 활용은 시민의 권리와 의무에 직접적인 영향을 미치며, 세금으로 운영된다는 점에서 투명성, 공정성, 책임성이 극도로 강조된다. 전 세계적으로 공공 부문의 AI 활용을 규율하는 Guide라인이 빠르게 정립되고 있다.
+공공 부문에서의 AI 활용은 시민의 권리와 의무에 직접적인 영향을 미치며, 세금으로 운영된다는 점에서 투명성, 공정성, 책임성이 극도로 강조된다. 전 세계적으로 공공 부문의 AI 활용을 규율하는 가이드라인이 빠르게 정립되고 있다.
 
 \begin{table}[htbp]
 \centering
-\caption{Public 부문 AI 관련 주요 규제 및 정책}
+\caption{공공 부문 AI 관련 주요 규제 및 정책}
 \label{tab:public_regulations}
 \begin{tabularx}{\textwidth}{p{3.5cm}p{2.5cm}X}
 \toprule
-\textbf{규제/정책} & \textbf{국가/Institution} & \textbf{핵심 내용} \\
+\textbf{규제/정책} & \textbf{국가/기관} & \textbf{핵심 내용} \\
 \midrule
 AI in Government Act & 미국 & 연방 기관의 AI 활용 기준 마련; 역량 강화 및 거버넌스 프레임워크 \\
 \midrule
 Executive Order 14110 & 미국 & 안전하고 신뢰할 수 있는 AI 개발 및 사용; 권리 보호 및 형평성 강화 \\
 \midrule
-PublicInstitution AI 도입.활용 Guide라인 & 한국 & 공공성, 투명성, 책임성 3대 원칙; 리스크 평가 및 모니터링 절차 \\
+공공기관 AI 도입.활용 가이드라인 & 한국 & 공공성, 투명성, 책임성 3대 원칙; 리스크 평가 및 모니터링 절차 \\
 \midrule
 지능정보화 기본법 & 한국 & 공공기관의 지능정보사회 구현 의무; 정보격차 해소 및 안전성 확보 \\
 \midrule
@@ -814,133 +829,133 @@ EU AI Act (Public Sector) & EU & 공공 서비스에서의 생체 인식 금지;
 \end{tabularx}
 \end{table}
 
-\paragraph{Public AI의 핵심 가치}
+\paragraph{공공 AI의 핵심 가치}
 공공 부문 AI 거버넌스는 다음과 같은 민주적 가치를 수호해야 한다:
 \begin{itemize}
- \item \textbf{적법 절차(Due 프로세스)}: AI based 결정이 시민의 권리를 침해할 경우, 이에 대한 설명과 불복 절차가 보장되어야 한다.
- \item \textbf{비차별 및 형평성}: 특정 계층이나 집단이 서비스에서 소외되거나 부당한 대우를 받지 않도록 알고리즘 Fairness을 확보해야 한다.
- \item \textbf{투명성(투명성)}: 어떤 데이터가 사용되었고, 어떤 논리로 결과가 도출되었는지 시민이 이해할 수 있는 수준으로 공개해야 한다.
+ \item \textbf{적법 절차(Due Process)}: AI 기반 결정이 시민의 권리를 침해할 경우, 이에 대한 설명과 불복 절차가 보장되어야 한다.
+ \item \textbf{비차별 및 형평성}: 특정 계층이나 집단이 서비스에서 소외되거나 부당한 대우를 받지 않도록 알고리즘 공정성을 확보해야 한다.
+ \item \textbf{투명성(Transparency)}: 어떤 데이터가 사용되었고, 어떤 논리로 결과가 도출되었는지 시민이 이해할 수 있는 수준으로 공개해야 한다.
 \end{itemize}
 
 
-\subsection{Public 부문 주요 활용 사례와 리스크}
+\subsection{공공 부문 주요 활용 사례와 리스크}
 \label{sec:5.3.2}
 
 \begin{table}[htbp]
 \centering
-\caption{Public AI 활용 사례별 거버넌스 고려사항}
+\caption{공공 AI 활용 사례별 거버넌스 고려사항}
 \label{tab:public_ai_cases}
 \begin{tabularx}{\textwidth}{p{2.5cm}p{2.5cm}p{2.5cm}X}
 \toprule
-\textbf{활용 Case} & \textbf{리스크 등급} & \textbf{주요 리스크} & \textbf{거버넌스 중점 사항} \\
+\textbf{활용 사례} & \textbf{리스크 등급} & \textbf{주요 리스크} & \textbf{거버넌스 중점 사항} \\
 \midrule
 복지 혜택 대상자 선정 & 고위험 & 오분류로 인한 수급 탈락, 차별 & 알고리즘 공정성 검증, 이의 신청 절차, 인간의 최종 승인 \\
 \midrule
-치안 및 범죄 예측 (Predictive Policing) & 매우 높음 & 편향된 데이터로 인한 특정 지역/인종 감시 강화 & 투명성 Report 발간, 외부 감시 체계, 경찰권 남용 방지 \\
+치안 및 범죄 예측 (Predictive Policing) & 매우 높음 & 편향된 데이터로 인한 특정 지역/인종 감시 강화 & 투명성 보고서 발간, 외부 감시 체계, 경찰권 남용 방지 \\
 \midrule
-교통 및 도시 관리 (Smart City) & 중위험 & Privacy 침해, 시스템 오작동 & 개인정보 비식별화, 보안 사고 Response 계획, 시민 참여형 거버넌스 \\
+교통 및 도시 관리 (Smart City) & 중위험 & 프라이버시 침해, 시스템 오작동 & 개인정보 비식별화, 보안 사고 대응 계획, 시민 참여형 거버넌스 \\
 \midrule
-민원 자동 응답 (Chatbot) & 저-중위험 & 잘못된 정보 제공, 편향적 발언 & 답변 품질 모니터링, Guide라인 준수, 답변 근거 제시 \\
+민원 자동 응답 (Chatbot) & 저-중위험 & 잘못된 정보 제공, 편향적 발언 & 답변 품질 모니터링, 가이드라인 준수, 답변 근거 제시 \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
 
-\subsection{실무 도구: Public AI 투명성 Report 생성 도구}
+\subsection{실무 도구: 공공 AI 투명성 보고서 생성 도구}
 \label{sec:5.3.3}
 
-공공 부문에서는 AI 시스템의 운영 현황을 시민에게 공개하는 것이 중요하다. 다음은 모델의 투명성을 확보하기 위한 Report 자동 생성 Tool의 예시이다.
+공공 부문에서는 AI 시스템의 운영 현황을 시민에게 공개하는 것이 중요하다. 다음은 모델의 투명성을 확보하기 위한 보고서 자동 생성 도구의 예시이다.
 
-\begin{lstlisting}[language=Python, caption={Public AI Transparency Report Generator}, label={lst:public_transparency}]
+\begin{lstlisting}[language=Python, caption={공공 AI 투명성 보고서 생성 도구}, label={lst:public_transparency}]
 import json
 from datetime import datetime
 from typing import Dict, List, Any
 
 class PublicAITransparencyReport:
- """
- PublicInstitution AI System Report Generator
- 
- EO 14110 PublicInstitution AI Guide Compliance Support
- """
- 
- def __init__(self, system_name: str, department: str):
- self.system_info = {
- "system_name": system_name,
- "department": department,
- "generation_date": datetime.now().isoformat(),
- "data_sources": [],
- "algorithms": [],
- "impact_assessment": {},
- "human_oversight": ""
- }
+    """
+    공공기관 AI 시스템 투명성 보고서 생성기
 
- def add_data_source(self, name: str, source: str, collection_method: str):
- self.system_info["data_sources"].append({
- "name": name,
- "source": source,
- "method": collection_method
- })
+    미국 EO 14110 및 국내 공공기관 AI 도입 가이드라인 준수를 지원합니다.
+    """
 
- def set_algorithm_details(self, model_type: str, framework: str, version: str):
- self.system_info["algorithms"].append({
- "type": model_type,
- "framework": framework,
- "version": version
- })
+    def __init__(self, system_name: str, department: str):
+        self.system_info = {
+            "system_name": system_name,
+            "department": department,
+            "generation_date": datetime.now().isoformat(),
+            "data_sources": [],
+            "algorithms": [],
+            "impact_assessment": {},
+            "human_oversight": ""
+        }
 
- def set_impact_assessment(self, target_population: str, potential_risks: List[str], mitigations: List[str]):
- self.system_info["impact_assessment"] = {
- "target": target_population,
- "risks": potential_risks,
- "mitigations": mitigations
- }
+    def add_data_source(self, name: str, source: str, collection_method: str):
+        self.system_info["data_sources"].append({
+            "name": name,
+            "source": source,
+            "method": collection_method
+        })
 
- def set_human_oversight(self, role: str, process: str):
- self.system_info["human_oversight"] = f" : {role}, : {process}"
+    def set_algorithm_details(self, model_type: str, framework: str, version: str):
+        self.system_info["algorithms"].append({
+            "type": model_type,
+            "framework": framework,
+            "version": version
+        })
 
- def generate_report(self) -> str:
- report = f"# AI System Report: {self.system_info['system_name']}\n\n"
- report += f" : {self.system_info['department']}\n"
- report += f"days: {self.system_info['generation_date']}\n\n"
- 
- report += "## 1. Data Usage \n"
- for ds in self.system_info["data_sources"]:
- report += f"- {ds['name']} ({ds['source']}): {ds['method']}\n"
- 
- report += "\n## 2. information\n"
- for alg in self.system_info["algorithms"]:
- report += f"- {alg['type']} (ver {alg['version']}), Framework: {alg['framework']}\n"
- 
- report += "\n## 3. Impact Assessment \n"
- impact = self.system_info["impact_assessment"]
- report += f"- Target : {impact.get('target', 'N/A')}\n"
- report += "- Major Risk:\n"
- for risk in impact.get('risks', []):
- report += f" - {risk}\n"
- report += "- Response :\n"
- for mit in impact.get('mitigations', []):
- report += f" - {mit}\n"
- 
- report += f"\n## 4. \n{self.system_info['human_oversight']}\n"
- 
- return report
+    def set_impact_assessment(self, target_population: str, potential_risks: List[str], mitigations: List[str]):
+        self.system_info["impact_assessment"] = {
+            "target": target_population,
+            "risks": potential_risks,
+            "mitigations": mitigations
+        }
 
-# Example
-reporter = PublicAITransparencyReport(" AI", " Support ")
-reporter.add_data_source(" / information", " / ", " Integration")
+    def set_human_oversight(self, role: str, process: str):
+        self.system_info["human_oversight"] = f"감독 책임자: {role}, 개입 절차: {process}"
+
+    def generate_report(self) -> str:
+        report = f"# AI 시스템 투명성 보고서: {self.system_info['system_name']}\n\n"
+        report += f"담당 부서: {self.system_info['department']}\n"
+        report += f"생성일: {self.system_info['generation_date']}\n\n"
+
+        report += "## 1. 데이터 출처 및 수집 방법\n"
+        for ds in self.system_info["data_sources"]:
+            report += f"- {ds['name']} ({ds['source']}): {ds['method']}\n"
+
+        report += "\n## 2. 알고리즘 정보\n"
+        for alg in self.system_info["algorithms"]:
+            report += f"- {alg['type']} (ver {alg['version']}), Framework: {alg['framework']}\n"
+
+        report += "\n## 3. 영향 평가\n"
+        impact = self.system_info["impact_assessment"]
+        report += f"- 대상 집단: {impact.get('target', 'N/A')}\n"
+        report += "- 주요 위험:\n"
+        for risk in impact.get('risks', []):
+            report += f"  - {risk}\n"
+        report += "- 대응 방안:\n"
+        for mit in impact.get('mitigations', []):
+            report += f"  - {mit}\n"
+
+        report += f"\n## 4. 인적 감독 체계\n{self.system_info['human_oversight']}\n"
+
+        return report
+
+# 사용 예시: 복지 급여 대상자 선별 AI
+reporter = PublicAITransparencyReport("복지 급여 대상자 선별 AI", "복지정책 지원 부서")
+reporter.add_data_source("주민 소득/재산 정보", "행정안전부 / 국세청", "행정 데이터 연계 통합")
 reporter.set_algorithm_details("Random Forest Regressor", "Scikit-learn", "1.2.0")
 reporter.set_impact_assessment(
- " ",
- [" ", " "],
- [" Weights ", " "]
+    "저소득 취약계층 가구",
+    ["지원 대상 누락 가능성", "특정 집단에 대한 편향 가능성"],
+    ["소득 변수 가중치 정기 검토", "탈락 가구 이의신청 절차 운영"]
 )
-reporter.set_human_oversight(" ", "AI list based Final Target ")
+reporter.set_human_oversight("복지 담당 공무원", "AI 추천 목록 기반 최종 대상자 수동 확정")
 
 print(reporter.generate_report())
 \end{lstlisting}
 
 
-\subsection{Public 부문 AI 거버넌스 체크리스트}
+\subsection{공공 부문 AI 거버넌스 체크리스트}
 \label{sec:5.3.4}
 
 \begin{table}[htbp]
@@ -949,7 +964,7 @@ print(reporter.generate_report())
 \label{tab:public_checklist}
 \begin{tabularx}{\textwidth}{|p{0.5cm}|X|p{1.5cm}|p{3cm}|}
 \hline
-\textbf{No.} & \textbf{Check 항목} & \textbf{결과} & \textbf{근거 규정} \\
+\textbf{No.} & \textbf{점검 항목} & \textbf{결과} & \textbf{근거 규정} \\
 \hline
 \multicolumn{4}{|c|}{\textbf{1. 법적 근거 및 절차}} \\
 \hline
@@ -959,23 +974,23 @@ print(reporter.generate_report())
 \hline
 \multicolumn{4}{|c|}{\textbf{2. 투명성 및 설명가능성}} \\
 \hline
-2.1 & 알고리즘 개요 및 사용 데이터 공개 & \checkmark / \times & 지능정보화 기본법 62 \\
+2.1 & 알고리즘 개요 및 사용 데이터 공개 & \checkmark / \times & 지능정보화 기본법 제62조 \\
 \hline
-2.2 & 결과 도출의 주요 요인 설명 가능 여부 & \checkmark / \times & 시행령 14 \\
+2.2 & 결과 도출의 주요 요인 설명 가능 여부 & \checkmark / \times & AI 기본법 제34조 \\
 \hline
-2.3 & 투명성 Report 정기 발간 계획 & \checkmark / \times & Guide라인 \\
+2.3 & 투명성 보고서 정기 발간 계획 & \checkmark / \times & 가이드라인 \\
 \hline
 \multicolumn{4}{|c|}{\textbf{3. 공정성 및 차별 방지}} \\
 \hline
-3.1 & 데이터 수집 과정 편향 Check & \checkmark / \times & Guide라인 \\
+3.1 & 데이터 수집 과정 편향 점검 & \checkmark / \times & 가이드라인 \\
 \hline
-3.2 & 취약 계층에 대한 알고리즘 공정성 평가 & \checkmark / \times & 시행령 13 \\
+3.2 & 취약 계층에 대한 알고리즘 공정성 평가 & \checkmark / \times & AI 기본법 제35조 \\
 \hline
-3.3 & 정보 취약 계층의 접근성 보장 & \checkmark / \times & 지능정보화 기본법 46 \\
+3.3 & 정보 취약 계층의 접근성 보장 & \checkmark / \times & 지능정보화 기본법 제46조 \\
 \hline
 \multicolumn{4}{|c|}{\textbf{4. 책임성 및 인간 제어}} \\
 \hline
-4.1 & 최종 결정권자의 인간 지정 (Human-in-the-loop) & \checkmark / \times & 시행령 14 \\
+4.1 & 최종 결정권자의 인간 지정 (Human-in-the-loop) & \checkmark / \times & AI 기본법 제34조 \\
 \hline
 4.2 & AI 오류 발생 시 시민 피해보상 체계 & \checkmark / \times & 국가배상법 \\
 \hline
@@ -983,7 +998,7 @@ print(reporter.generate_report())
 \hline
 \multicolumn{4}{|c|}{\textbf{5. 정보 보안 및 개인정보}} \\
 \hline
-5.1 & Public Data Security Guide라인 준수 & \checkmark / \times & 국가 정보보안 기본지침 \\
+5.1 & 공공 데이터 보안 가이드라인 준수 & \checkmark / \times & 국가 정보보안 기본지침 \\
 \hline
 5.2 & 민감 행정 데이터의 비식별화 처리 & \checkmark / \times & 개인정보 보호법 \\
 \hline
@@ -1091,7 +1106,7 @@ EU AI Act (Manufacturing) & EU & 기기 안전 부품으로 사용되는 AI를 �
 \midrule
 ISO/IEC 23894 & ISO/IEC & AI 리스크 관리 표준; 제조 공정 불확실성 관리 가이드 제시 \\
 \midrule
-ISO 10218-1/2 & ISO & 산업용 로봇의 안전 요구사항; AI based 충돌 방지 시스템 인증 기준 \\
+ISO 10218-1/2 & ISO & 산업용 로봇의 안전 요구사항; AI 기반 충돌 방지 시스템 인증 기준 \\
 \midrule
 중대재해 처벌법 & 한국 & AI 오작동으로 인한 인명 사고 시 경영책임자 처벌 가능성; 안전 보건 확보 의무 \\
 \midrule
@@ -1100,7 +1115,7 @@ NIST AI RMF (Industrial Profile) & 미국 & 제조 현장의 특수성을 반영
 \end{tabularx}
 \end{table}
 
-\paragraph{제조 AI의 안전 최우선 Principle}
+\paragraph{제조 AI의 안전 최우선 원칙}
 제조 현장의 AI 거버넌스는 'Fail-Safe' 설계를 핵심으로 한다:
 \begin{itemize}
  \item \textbf{물리적 안전 확보}: AI의 결정 착오가 장비의 파손이나 작업자의 부상으로 이어지지 않도록 하드웨어 수준의 인터락(Interlock) 시스템과 연계해야 한다.
@@ -1118,15 +1133,15 @@ NIST AI RMF (Industrial Profile) & 미국 & 제조 현장의 특수성을 반영
 \label{tab:manufacturing_ai_cases}
 \begin{tabularx}{\textwidth}{p{2.5cm}p{2.5cm}p{2.5cm}X}
 \toprule
-\textbf{활용 Case} & \textbf{리스크 등급} & \textbf{주요 리스크} & \textbf{거버넌스 중점 사항} \\
+\textbf{활용 사례} & \textbf{리스크 등급} & \textbf{주요 리스크} & \textbf{거버넌스 중점 사항} \\
 \midrule
 예측 보전 (Predictive Maintenance) & 중위험 & 오진으로 인한 장기 가동 중단, 비용 발생 & 잔여 수명(RUL) 예측 오차 관리, 허위 경보(False Alarm) 최소화 \\
 \midrule
 자율 이동 로봇 (AMR/AGV) & 고위험 & 작업자 충돌, 물류 흐름 방해 & 센서 융합 데이터의 신뢰성, 비상 정지 기능 검증, 경로 계획 안전성 \\
 \midrule
-품질 검사 (Vision Inspection) & 저-중위험 & 불량품 출하, 과다 Retire & 검출 확률(PoD) 통계적 관리, 조명/환경 변화에 대한 강건성 \\
+품질 검사 (Vision Inspection) & 저-중위험 & 불량품 출하, 과다 폐기 & 검출 확률(PoD) 통계적 관리, 조명/환경 변화에 대한 강건성 \\
 \midrule
-공정 최적화 (Process 최적화) & 중위험 & 제어 루프 불안정, 비정상 상태 유발 & 운영 한계(Operational Envelope) Setup, 루트 코즈 분석(RCA) 기능 \\
+공정 최적화 (Process Optimization) & 중위험 & 제어 루프 불안정, 비정상 상태 유발 & 운영 한계(Operational Envelope) 설정, 루트 코즈 분석(RCA) 기능 \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -1137,73 +1152,82 @@ NIST AI RMF (Industrial Profile) & 미국 & 제조 현장의 특수성을 반영
 
 제조 현장에서는 AI 모델의 성능보다 '안전 한계' 내에서의 작동 여부가 중요하다. 다음은 모델의 안전 임계값을 모니터링하고 사고를 예방하기 위한 평가 도구 예시이다.
 
-\begin{lstlisting}[language=Python, caption={Manufacturing AI Safety Assessment Tool}, label={lst:manufacturing_safety}]
+\begin{lstlisting}[language=Python, caption={제조 AI 안전성 평가 도구}, label={lst:manufacturing_safety}]
 from dataclasses import dataclass
 from typing import List, Tuple
 import time
 
 @dataclass
 class ManufacturingAISafetyConfig:
- """Manufacturing AI Setup"""
- max_latency_ms: float = 50.0 # safety_buffer: float = 0.2 # (20%)
- reliability_threshold: float = 0.999 # emergency_stop_signals: List[str] = None
+    """제조 AI 안전 설정"""
+    max_latency_ms: float = 50.0          # 최대 허용 응답 지연
+    safety_buffer: float = 0.2            # 안전 여유율 (20%)
+    reliability_threshold: float = 0.999  # 최소 신뢰도 기준
+    emergency_stop_signals: List[str] = None
 
 class ManufacturingAISafetyEvaluator:
- """
- Manufacturing AI Assessment 
- 
- ISO 10218 EU AI Act Compliance Support
- """
- 
- def __init__(self, config: ManufacturingAISafetyConfig):
- self.config = config
- self.safety_logs = []
+    """
+    제조 AI 안전성 평가 도구
 
- def check_operational_envelope(self, predicted_value: float, limits: Tuple[float, float]) -> bool:
- """
- AI Operation (Operational Envelope) """
- lower_limit, upper_limit = limits
- # Calculation
- safe_lower = lower_limit * (1 + self.config.safety_buffer) if lower_limit > 0 else lower_limit * (1 - self.config.safety_buffer)
- safe_upper = upper_limit * (1 - self.config.safety_buffer)
- 
- is_safe = safe_lower <= predicted_value <= safe_upper
- 
- if not is_safe:
- self._trigger_safety_alert(f" : {predicted_value} Scope ")
- 
- return is_safe
+    ISO 10218 및 EU AI Act 준수를 지원합니다.
+    """
 
- def measure_realtime_performance(self, start_time: float, end_time: float) -> bool:
- """
- AI """
- latency = (end_time - start_time) * 1000 # ms
- if latency > self.config.max_latency_ms:
- self._trigger_safety_alert(f" : {latency:.2f}ms ( : {self.config.max_latency_ms}ms)")
- return False
- return True
+    def __init__(self, config: ManufacturingAISafetyConfig):
+        self.config = config
+        self.safety_logs = []
 
- def _trigger_safety_alert(self, message: str):
- log_entry = f"[{time.strftime('%Y-%m-%d %H:%M:%S')}] [SAFETY ALERT] {message}"
- self.safety_logs.append(log_entry)
- print(log_entry)
- # PLC(Logical Controller) # Example
+    def check_operational_envelope(self, predicted_value: float, limits: Tuple[float, float]) -> bool:
+        """
+        AI 예측값이 안전 운전 범위(Operational Envelope) 내에 있는지 확인
+        """
+        lower_limit, upper_limit = limits
+        # 안전 여유율을 반영한 한계값 계산
+        safe_lower = lower_limit * (1 + self.config.safety_buffer) if lower_limit > 0 else lower_limit * (1 - self.config.safety_buffer)
+        safe_upper = upper_limit * (1 - self.config.safety_buffer)
+
+        is_safe = safe_lower <= predicted_value <= safe_upper
+
+        if not is_safe:
+            self._trigger_safety_alert(f"운전 범위 이탈: 예측값 {predicted_value}이(가) 안전 범위를 벗어났습니다")
+
+        return is_safe
+
+    def measure_realtime_performance(self, start_time: float, end_time: float) -> bool:
+        """
+        AI 추론의 실시간성 검증
+        """
+        latency = (end_time - start_time) * 1000  # ms
+        if latency > self.config.max_latency_ms:
+            self._trigger_safety_alert(f"응답 지연 초과: {latency:.2f}ms (허용 기준: {self.config.max_latency_ms}ms)")
+            return False
+        return True
+
+    def _trigger_safety_alert(self, message: str):
+        log_entry = f"[{time.strftime('%Y-%m-%d %H:%M:%S')}] [SAFETY ALERT] {message}"
+        self.safety_logs.append(log_entry)
+        print(log_entry)
+        # 실제 환경에서는 PLC(Programmable Logic Controller)로 비상 정지 신호 전송
+
+# 사용 예시
 config = ManufacturingAISafetyConfig(max_latency_ms=30.0, safety_buffer=0.15)
 evaluator = ManufacturingAISafetyEvaluator(config)
 
-# inference_start = time.time()
-# ... AI Model ...
-time.sleep(0.02) # 20ms inference_end = time.time()
+# 추론 시간 측정
+inference_start = time.time()
+# ... AI 모델 추론 수행 ...
+time.sleep(0.02)  # 20ms 지연 시뮬레이션
+inference_end = time.time()
 
-# 1. is_realtime = evaluator.measure_realtime_performance(inference_start, inference_end)
+# 1. 실시간성 검증
+is_realtime = evaluator.measure_realtime_performance(inference_start, inference_end)
 
-# 2. Scope ( : )
+# 2. 안전 운전 범위 검증 (예: 로봇 팔 토크 예측값)
 torque_prediction = 85.5
 operating_limit = (0.0, 100.0)
 is_within_envelope = evaluator.check_operational_envelope(torque_prediction, operating_limit)
 
 if not is_within_envelope or not is_realtime:
- print("System .")
+    print("안전 요건 미충족 — 시스템이 안전 모드로 전환됩니다.")
 \end{lstlisting}
 
 
@@ -1216,7 +1240,7 @@ if not is_within_envelope or not is_realtime:
 \label{tab:manufacturing_checklist}
 \begin{tabularx}{\textwidth}{|p{0.5cm}|X|p{1.5cm}|p{3cm}|}
 \hline
-\textbf{No.} & \textbf{Check 항목} & \textbf{결과} & \textbf{근거 규정} \\
+\textbf{No.} & \textbf{점검 항목} & \textbf{결과} & \textbf{근거 규정} \\
 \hline
 \multicolumn{4}{|c|}{\textbf{1. 하드웨어 및 안전 인증}} \\
 \hline
@@ -1228,27 +1252,27 @@ if not is_within_envelope or not is_realtime:
 \hline
 \multicolumn{4}{|c|}{\textbf{2. 실시간성 및 강건성}} \\
 \hline
-2.1 & 추론 지연 시간(Latency)의 최악 상황 검증 & \checkmark / \times & Guide라인 \\
+2.1 & 추론 지연 시간(Latency)의 최악 상황 검증 & \checkmark / \times & 가이드라인 \\
 \hline
-2.2 & 산업적 노이즈(Data 왜곡)에 대한 강건성 테스트 & \checkmark / \times & ISO 23894 \\
+2.2 & 산업적 노이즈(데이터 왜곡)에 대한 강건성 테스트 & \checkmark / \times & ISO 23894 \\
 \hline
-2.3 & 네트워크 단절 시 로컬 제어권 유지 로직 & \checkmark / \times & Guide라인 \\
+2.3 & 네트워크 단절 시 로컬 제어권 유지 로직 & \checkmark / \times & 가이드라인 \\
 \hline
-\multicolumn{4}{|c|}{\textbf{3. 데이터 및 Security}} \\
+\multicolumn{4}{|c|}{\textbf{3. 데이터 및 보안}} \\
 \hline
-3.1 & 현장 운영 Data(OT)의 보안 및 무결성 확보 & \checkmark / \times & IEC 62443 \\
+3.1 & 현장 운영 데이터(OT)의 보안 및 무결성 확보 & \checkmark / \times & IEC 62443 \\
 \hline
 3.2 & 센서 데이터의 이상치(Outlier) 감지 필터링 & \checkmark / \times & 품질 관리 표준 \\
 \hline
-3.3 & 모델 업데이트 전 현장 적응성 테스트(PoC) & \checkmark / \times & Guide라인 \\
+3.3 & 모델 업데이트 전 현장 적응성 테스트(PoC) & \checkmark / \times & 가이드라인 \\
 \hline
-\multicolumn{4}{|c|}{\textbf{4. 책임 및 인적 Resource}} \\
+\multicolumn{4}{|c|}{\textbf{4. 책임 및 인적 자원}} \\
 \hline
 4.1 & AI 사고 시 책임 소재 규명 절차 (블랙박스) & \checkmark / \times & 중대재해처벌법 \\
 \hline
 4.2 & 현장 작업자 대상 AI 시스템 작동/위험 교육 & \checkmark / \times & 산업안전보건법 \\
 \hline
-4.3 & AI 권고 사항에 대한 감독자 승인 절차 & \checkmark / \times & 시행령 14 \\
+4.3 & AI 권고 사항에 대한 감독자 승인 절차 & \checkmark / \times & AI 기본법 제34조 \\
 \hline
 \end{tabularx}
 \end{table}
@@ -1257,7 +1281,7 @@ if not is_within_envelope or not is_realtime:
 \section{소결: 산업별 거버넌스의 통합과 차별화}
 \label{sec:5.5}
 
-본 장에서 살펴본 금융, 의료, 공공, 제조의 네 가지 산업은 AI 거버넌스의 공통적인 토대(Data 보호, 투명성, 책임성) 위에서 각기 다른 최우선 가치를 추구하고 있다.
+본 장에서 살펴본 금융, 의료, 공공, 제조의 네 가지 산업은 AI 거버넌스의 공통적인 토대(데이터 보호, 투명성, 책임성) 위에서 각기 다른 최우선 가치를 추구하고 있다.
 
 금융은 \textbf{공정성}과 \textbf{설명가능성}을 통해 신뢰를 구축하고, 의료는 \textbf{환자 안전}과 \textbf{임상적 유효성}을 절대적 기준으로 삼는다. 공공 부문은 \textbf{민주적 가치}와 \textbf{적법 절차}를 수호하며, 제조 산업은 \textbf{물리적 안전}과 \textbf{신뢰성}에 집중한다.
 
@@ -1337,7 +1361,7 @@ ISO 10218, 중대재해처벌법, IEC 62443 \\
 다음 코드는 산업 유형과 AI 활용 사례를 입력받아
 맞춤형 거버넌스 구성을 생성하는 Python 클래스이다.
 
-\begin{lstlisting}[language=Python, caption={Industry-Specific AI Governance Configurator}, label={lst:governance_configurator}]
+\begin{lstlisting}[language=Python, caption={산업별 AI 거버넌스 자동 구성 도구}, label={lst:governance_configurator}]
 from dataclasses import dataclass, field
 from typing import Dict, List, Optional
 from enum import Enum

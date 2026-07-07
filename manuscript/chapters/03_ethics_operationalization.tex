@@ -1,15 +1,15 @@
 \chapter{AI 윤리 원칙의 운용화(Operationalization)}
 
-AI 거버넌스는 더 이상 선택이 아닌 필수적인 조직 역량이다. 많은 기업과 국가가 '공정성', '투명성', '책임성'과 같은 훌륭한 AI 윤리 원칙을 선언했다. 그러나 미텔슈타트(Mittelstadt)가 지적했듯, "원칙만으로는 윤리적인 AI를 보장할 수 없다"\cite{mittelstadt2019principles}. Abstract적인 선언이 실제 엔지니어의 코드와 비즈니스 프로세스에 녹아들지 않으면, 윤리 원칙은 'Ethics 세탁(Ethics Washing\cite{rakova2021responsible})'의 Tool로 전락할 뿐이다.\cite{hagendorff2020ethics} 본 장에서는 Abstract적인 가치를 측정 가능한 지표와 구체적인 행동으로 변환하는 '윤리의 운용화(Operationalization)' 과정을 다룬다.\cite{morley2020from, zhu2022ai}
+AI 거버넌스는 더 이상 선택이 아닌 필수적인 조직 역량이다. 많은 기업과 국가가 '공정성', '투명성', '책임성'과 같은 훌륭한 AI 윤리 원칙을 선언했다. 그러나 미텔슈타트(Mittelstadt)가 지적했듯, "원칙만으로는 윤리적인 AI를 보장할 수 없다"\cite{mittelstadt2019principles}. 추상적인 선언이 실제 엔지니어의 코드와 비즈니스 프로세스에 녹아들지 않으면, 윤리 원칙은 '윤리 세탁(Ethics Washing\cite{rakova2021responsible})'의 도구로 전락할 뿐이다.\cite{hagendorff2020ethics} 본 장에서는 추상적인 가치를 측정 가능한 지표와 구체적인 행동으로 변환하는 '윤리의 운용화(Operationalization)' 과정을 다룬다.\cite{morley2020from, zhu2022ai}
 
-\section{Abstract적 원칙에서 측정 가능한 지표로}
+\section{추상적 원칙에서 측정 가능한 지표로}
 
 윤리적 가치를 숫자로 측정하는 것은 불가능해 보이지만, 관리하기 위해서는 측정해야 한다.
 
-\subsection{공정성(공정성)의 지표화}
-Fairness은 문맥에 따라 다르게 정의되지만\cite{mehrabi2021survey, binns2018fairness}, 기술적으로는 다음과 같은 지표로 환산될 수 있다.
+\subsection{공정성(Fairness)의 지표화}
+공정성은 문맥에 따라 다르게 정의되지만\cite{mehrabi2021survey, binns2018fairness}, 기술적으로는 다음과 같은 지표로 환산될 수 있다.
 \begin{itemize}
- \item \textbf{인구통계학적 동등성(인구통계학적 공정성(DP))}: AI의 승인율(예: 대출 승인)이 인종이나 성별에 관계없이 동일해야 한다. ($P(\hat{Y}=1|A=a) = P(\hat{Y}=1|A=b)$)
+ \item \textbf{인구통계학적 동등성(Demographic Parity, DP)}: AI의 승인율(예: 대출 승인)이 인종이나 성별에 관계없이 동일해야 한다. ($P(\hat{Y}=1|A=a) = P(\hat{Y}=1|A=b)$)
  \item \textbf{균등 기회(Equal Opportunity)}: 자격이 있는 사람(실제 상환 능력이 있는 사람)에 대한 승인율이 그룹 간에 동일해야 한다. (True Positive Rate의 일치)
  \item \textbf{예측 동등성(Predictive Parity)}: AI가 승인한 사람들 중 실제로 자격을 갖춘 비율(Precision)이 그룹 간에 동일해야 한다.
 \end{itemize}
@@ -17,48 +17,48 @@ Fairness은 문맥에 따라 다르게 정의되지만\cite{mehrabi2021survey, b
 
 다음은 한국적 채용 맥락에서 빈번히 발생하는 '학력'과 '병역' 정보를 포함한 공정성 평가 예시이다. 이들은 각각 연령과 성별의 대리(Proxy) 변수로 작용할 수 있어 주의가 필요하다.
 
-\begin{lstlisting}[language=Python, caption={Korean Context Fairness Evaluator}, label={code:fairness-kor}]
+\begin{lstlisting}[language=Python, caption={한국적 맥락의 공정성 평가 도구}, label={code:fairness-kor}]
 import pandas as pd
 from fairlearn.metrics import MetricFrame, selection_rate, false_positive_rate
 # Requirement: fairlearn==0.10.1
 
 def evaluate_korean_fairness(y_true, y_pred, sensitive_features):
- """
- Evaluate fairness considering Korean specific proxies.
- Sensitive Features:
- - Standard: Age, Gender
- - Proxies: Military Service (Gender), Univ. Entrance Year (Age)
- """
- metrics = {
- "selection_rate": selection_rate,
- "false_positive_rate": false_positive_rate
- }
- 
- # Analyze disparities across intersectional groups
- mf = MetricFrame(
- metrics=metrics,
- y_true=y_true,
- y_pred=y_pred,
- sensitive_features=sensitive_features
- )
- 
- # Check for 'Disparate Impact' (KR Labor Standards Act context)
- print("Fairness Audit Report (2026 Standard):")
- print(mf.by_group)
- return mf
+    """
+    한국적 맥락의 대리변수를 고려한 공정성 평가.
+    민감 특성:
+    - 표준: 연령, 성별
+    - 대리변수: 병역 여부(성별), 대학 입학연도(연령)
+    """
+    metrics = {
+        "selection_rate": selection_rate,
+        "false_positive_rate": false_positive_rate
+    }
+
+    # 교차 집단(intersectional group) 간 격차 분석
+    mf = MetricFrame(
+        metrics=metrics,
+        y_true=y_true,
+        y_pred=y_pred,
+        sensitive_features=sensitive_features
+    )
+
+    # '차별적 영향(Disparate Impact)' 점검 (근로기준법 맥락)
+    print("공정성 감사 리포트 (2026년 기준):")
+    print(mf.by_group)
+    return mf
 \end{lstlisting}
 
-\subsection{설명가능성(설명가능성)의 지표화}
+\subsection{설명가능성(Explainability)의 지표화}
 \begin{itemize}
- \item \textbf{충실도(Fidelity)}: 설명 Model(예: LIME\cite{ribeiro2016why})이 원본 Model(예: Deep Neural Network)의 행동을 얼마나 정확하게 모사하는가?
+ \item \textbf{충실도(Fidelity)}: 설명 모델(예: LIME\cite{ribeiro2016why})이 원본 모델(예: Deep Neural Network)의 행동을 얼마나 정확하게 모사하는가?
  \item \textbf{안정성(Stability)}: 입력값이 미세하게 변했을 때 설명도 유사하게 유지되는가?
  \item \textbf{간결성(Sparsity)}: 설명에 사용된 특징(Feature)의 수가 인간이 인지할 수 있을 만큼 적은가?
 \end{itemize}
 
-\subsection{책임성(책임성)의 조직적 구현}
+\subsection{책임성(Accountability)의 조직적 구현}
 
 \subsubsection*{책임성의 개념과 구성 요소}
-책임성(책임성)은 AI 시스템의 결과에 대해 누가, 무엇에 대해, 어떻게 책임지는지를 명확히 하는 것이다.\cite{cobbe2021reviewable} 이는 단순히 "문제 발생 시 처벌 Target"을 정하는 것이 아니라, 의사결정 권한, 감독 의무, 시정 조치 책임을 체계적으로 배분하는 것을 의미한다.
+책임성(Accountability)은 AI 시스템의 결과에 대해 누가, 무엇에 대해, 어떻게 책임지는지를 명확히 하는 것이다.\cite{cobbe2021reviewable} 이는 단순히 "문제 발생 시 처벌 대상"을 정하는 것이 아니라, 의사결정 권한, 감독 의무, 시정 조치 책임을 체계적으로 배분하는 것을 의미한다.
 
 NIST AI RMF 2.0(2025)은 책임성을 네 가지 핵심 구성 요소로 정의한다:
 \begin{enumerate}
@@ -68,10 +68,10 @@ NIST AI RMF 2.0(2025)은 책임성을 네 가지 핵심 구성 요소로 정의�
  \item \textbf{보상성(Redressability)}: 피해가 발생한 경우 이를 시정하거나 보상할 수 있는 메커니즘.
 \end{enumerate}
 
-한국 AI 기본법은 제22조(안전성 확보)와 제25조(이용자 보호)에서 AI 사업자의 책임을 규정하며, 시행령 제14조는 고위험 AI에 대해 \textbf{인적 감독 체계}와 \textbf{이의 제기 처리 절차} 마련을 의무화한다.
+한국 AI 기본법은 제32조(안전성 확보 의무)와 제34조(고영향 인공지능사업자의 책무)에서 AI 사업자의 책임을 규정하며, 특히 고영향 AI에 대해 \textbf{인적 감독 체계}와 \textbf{이의 제기 처리 절차} 마련을 의무화한다.
 
 \subsubsection*{AI 시스템 생명주기별 책임 배분}
-AI 시스템의 개발부터 Retire까지 각 단계에서 책임 주체와 내용이 달라진다. RACI 매트릭스를 활용하여 체계적으로 정의할 수 있다.
+AI 시스템의 개발부터 폐기까지 각 단계에서 책임 주체와 내용이 달라진다. RACI 매트릭스를 활용하여 체계적으로 정의할 수 있다.
 
 \begin{table}[h]
 \centering
@@ -90,10 +90,10 @@ AI 시스템의 개발부터 Retire까지 각 단계에서 책임 주체와 내�
 기술 문서(모델카드/Annex IV) 작성 & R & A & I & C & I \\ \hline
 배포 승인 & C & R & A & R & I \\ \hline
 운영 모니터링 & R & A & I & I & I \\ \hline
-인시던트 Response & R & A & C & R & I \\ \hline
+인시던트 대응 & R & A & C & R & I \\ \hline
 정기 감사 & C & A/R & I & R & I \\ \hline
 이의 제기 처리 & C & R & A & R & I \\ \hline
-Model Retire 결정 & C & R & A & C & I \\ \hline
+모델 폐기 결정 & C & R & A & C & I \\ \hline
 기록 보관 (5년) & C & A/R & I & R & I \\ \hline
 \end{tabular}%
 }
@@ -101,7 +101,7 @@ Model Retire 결정 & C & R & A & C & I \\ \hline
 \end{table}
 
 \subsubsection*{인간 감독(Human Oversight) 체계 설계}
-EU AI Act 제14조와 한국 AI 기본법 시행령 제14조는 고위험 AI 시스템에 대해 "자연인에 의한 효과적인 감독"을 요구한다. 특히 감독자가 AI 결정을 \textbf{무시, 수정, 또는 철회}할 수 있는 권한을 보장해야 한다.
+EU AI Act 제14조와 한국 AI 기본법 제34조는 고위험 AI 시스템에 대해 "자연인에 의한 효과적인 감독"을 요구한다. 특히 감독자가 AI 결정을 \textbf{무시, 수정, 또는 철회}할 수 있는 권한을 보장해야 한다.
 
 \begin{table}[h]
 \centering
@@ -111,41 +111,58 @@ EU AI Act 제14조와 한국 AI 기본법 시행령 제14조는 고위험 AI 시
 \textbf{Level} & \textbf{명칭} & \textbf{설명} & \textbf{적합 상황} & \textbf{고위험 적용} \\ \hline
 1 & HITL (Human-in-the-Loop) & 모든 결정에 인간이 직접 개입, 최종 결정권 & 고위험, 비가역적 & \textbf{필수} \\ \hline
 2 & HOTL (Human-on-the-Loop) & 실시간 모니터링, 필요시 개입 & 중위험, 빠른 결정 & 권장 \\ \hline
-3 & HOVL (Human-over-the-Loop) & 정기적 검토, System Setup 관리 & 저위험, 대량 처리 & 허용 \\ \hline
+3 & HOVL (Human-over-the-Loop) & 정기적 검토, 시스템 설정 관리 & 저위험, 대량 처리 & 허용 \\ \hline
 4 & HOUTL (Human-out-of-the-Loop) & 인간 개입 없이 완전 자동화 & 극저위험, 검증완료 & \textbf{금지} \\ \hline
 \end{tabular}
 \end{table}
 
-다음 코드는 인간 감독 기록을 관리하고 자동화 편향(자동화 Bias)을 감지하는 Python 모듈 예시이다.
+다음 코드는 인간 감독 기록을 관리하고 자동화 편향(Automation Bias)을 감지하는 Python 모듈 예시이다.
 
-\begin{lstlisting}[language=Python, caption={Human Oversight Manager}, label={code:human-oversight}]
+\begin{lstlisting}[language=Python, caption={인간 감독 관리자}, label={code:human-oversight}]
 class HumanDecisionRecord:
- """Human oversight decision record (Complies with Article 15)"""
- def __init__(self, record_id, timestamp, model_id, ai_recommendation, 
- human_decision, human_rationale, reviewer_id):
- self.record_id = record_id
- self.timestamp = timestamp
- self.model_id = model_id
- self.ai_recommendation = ai_recommendation
- self.human_decision = human_decision
- self.human_rationale = human_rationale # Basis for decision (Required)
- self.reviewer_id = reviewer_id
- # Retention metadata (5 years)
- self.retention_until = timestamp + timedelta(days=365*5)
+    """
+    인간 의사결정 기록 클래스. AI 추천과 인간 최종 결정을 함께 저장하여
+    책임성 추적과 법적 보존 요건(5년)을 충족한다.
+    """
+    def __init__(self, record_id, timestamp, model_id, ai_recommendation,
+                 human_decision, human_rationale, reviewer_id):
+        """
+        기록 초기화. Args: record_id(기록ID), timestamp(datetime), model_id,
+        ai_recommendation(AI 추천값), human_decision(인간 최종 결정),
+        human_rationale(결정 근거 - 필수), reviewer_id(검토자 ID).
+        """
+        self.record_id = record_id
+        self.timestamp = timestamp
+        self.model_id = model_id
+        self.ai_recommendation = ai_recommendation
+        self.human_decision = human_decision
+        self.human_rationale = human_rationale  # 결정 근거 (법적 필수 항목)
+        self.reviewer_id = reviewer_id
+        # 보존 메타데이터: 개인정보보호법상 5년 보존 의무
+        self.retention_until = timestamp + timedelta(days=365 * 5)
 
 class HumanOversightManager:
- def analyze_automation_bias(self, records, threshold=0.95):
- """Detect Automation Bias (Uncritical acceptance of AI)"""
- agreement_count = sum(1 for r in records if r.agreed_with_ai)
- rate = agreement_count / len(records)
- if rate > threshold:
- print(f"WARNING: Agreement rate ({rate:.1%}) exceeds threshold. Bias suspected.")
+    """
+    인간 감독 관리자 클래스. AI 자동화 편향(Automation Bias)을 탐지하고
+    인간 검토자가 AI 추천을 무비판적으로 수용하는지 모니터링한다.
+    """
+
+    def analyze_automation_bias(self, records, threshold=0.95):
+        """
+        자동화 편향 탐지. AI 추천과 인간 결정의 일치율이 threshold를 초과하면
+        경고를 발생시킨다. Args: records(HumanDecisionRecord 목록),
+        threshold(경고 임계값, 기본 0.95). Returns: None.
+        """
+        agreement_count = sum(1 for r in records if r.agreed_with_ai)
+        rate = agreement_count / len(records)
+        if rate > threshold:
+            print(f"경고: 일치율({rate:.1%})이 임계값을 초과합니다. 자동화 편향 의심.")
 \end{lstlisting}
 
-\subsection{안전성(안전성)과 Security(보안)의 기술적 요구사항}
+\subsection{안전성(Safety)과 보안(Security)의 기술적 요구사항}
 
-\subsubsection*{안전성 보안의 구분}
-\textbf{안전성(안전성)}은 AI가 의도치 않게 해로운 결과를 초래하지 않도록(예: 오류, 예상치 못한 입력) 보장하는 것이며\cite{amodei2016concrete}, \textbf{Security(보안)}은 악의적 Attack자(예: 적대적 Attack\cite{goodfellow2014explaining}, 데이터 중독)로부터 AI를 보호하는 것이다\cite{papernot2016towards}. 한국 AI 기본법은 제22조에서 이를 포괄하여 "안전성 확보"를 규정한다.
+\subsubsection*{안전성과 보안의 구분}
+\textbf{안전성(Safety)}은 AI가 의도치 않게 해로운 결과를 초래하지 않도록(예: 오류, 예상치 못한 입력) 보장하는 것이며\cite{amodei2016concrete}, \textbf{보안(Security)}은 악의적 공격자(예: 적대적 공격\cite{goodfellow2014explaining}, 데이터 중독)로부터 AI를 보호하는 것이다\cite{papernot2016towards}. 한국 AI 기본법은 제32조에서 이를 포괄하여 "안전성 확보"를 규정한다.
 
 \subsubsection*{1. 견고성(강건성) 검증}
 AI 모델이 노이즈나 분포 이동(Distribution Shift)에도 일관된 출력을 유지해야 한다.
@@ -162,62 +179,62 @@ AI 모델이 노이즈나 분포 이동(Distribution Shift)에도 일관된 출�
 \end{tabular}
 \end{table}
 
-\begin{lstlisting}[language=Python, caption={Safety Evaluator}, label={code:safety-eval}]
+\begin{lstlisting}[language=Python, caption={안전성 평가 도구}, label={code:safety-eval}]
 def evaluate_noise_robustness(model, X, y, noise_level=0.1):
- """Evaluate robustness against noise"""
- clean_acc = accuracy_score(y, model.predict(X))
- noise = np.random.normal(0, noise_level, X.shape)
- noisy_acc = accuracy_score(y, model.predict(X + noise))
- 
- degradation = (clean_acc - noisy_acc) / clean_acc
- print(f"Performance degradation: {degradation:.1%}")
- return degradation < 0.05 # Recommendation: < 5% degradation
+    """노이즈에 대한 강건성 평가"""
+    clean_acc = accuracy_score(y, model.predict(X))
+    noise = np.random.normal(0, noise_level, X.shape)
+    noisy_acc = accuracy_score(y, model.predict(X + noise))
+
+    degradation = (clean_acc - noisy_acc) / clean_acc
+    print(f"성능 저하율: {degradation:.1%}")
+    return degradation < 0.05  # 권고 기준: 성능 저하 5% 미만
 \end{lstlisting}
 
-\subsubsection*{2. AI 보안 위협과 Response}
-적대적 Attack, 데이터 중독, 모델 탈취, 멤버십 추론, 프롬프트 인젝션 등의 위협에 Response해야 한다. 특히 LLM의 경우 프롬프트 인젝션 방지 가드레일이 필수적이다.
+\subsubsection*{2. AI 보안 위협과 대응}
+적대적 공격, 데이터 중독, 모델 탈취, 멤버십 추론, 프롬프트 인젝션 등의 위협에 대응해야 한다. 특히 LLM의 경우 프롬프트 인젝션 방지 가드레일이 필수적이다.
 
-\subsection{Privacy(Privacy) 보호 메커니즘}
+\subsection{프라이버시(Privacy) 보호 메커니즘}
 
-\subsubsection*{Learning 단계와 추론 단계의 Privacy}
+\subsubsection*{학습 단계와 추론 단계의 프라이버시}
 AI는 학습 단계에서 데이터를 '기억(Memorization)'했다가 추론 단계에서 이를 유출할 수 있다.\cite{dwork2014algorithmic, price2019privacy} 개인정보 보호법 제37조의2는 자동화된 결정에 대한 거부권을 보장한다.
 
-\subsubsection*{Privacy 보호 기술 (Pets)}
+\subsubsection*{프라이버시 보호 기술(PETs)}
 \begin{table}[h]
 \centering
-\caption{Privacy 보호 기술 비교 (2026년 기준)}
+\caption{프라이버시 보호 기술 비교 (2026년 기준)}
 \begin{tabular}{|l|p{2.5cm}|c|c|c|}
 \hline
 \textbf{기술} & \textbf{원리} & \textbf{정확도 영향} & \textbf{계산 비용} & \textbf{성숙도} \\ \hline
-차분 Privacy(DP) & 노이즈 추가 & 중간 & 낮음 & 높음 \\ \hline
+차분 프라이버시(DP) & 노이즈 추가 & 중간 & 낮음 & 높음 \\ \hline
 Federated Learning(FL) & 분산 학습 & 낮음 & 중간 & 높음 \\ \hline
 동형 암호(HE) & 암호화 연산 & 없음 & 매우 높음 & 중간 \\ \hline
 합성 데이터 & 가짜 데이터 생성 & 다양 & 중간 & 높음 \\ \hline
 \end{tabular}
 \end{table}
 
-\begin{lstlisting}[language=Python, caption={Differential Privacy Application Example}, label={code:dp-example}]
+\begin{lstlisting}[language=Python, caption={차분 프라이버시 적용 예시}, label={code:dp-example}]
 from diffprivlib.models import LogisticRegression
 
 def train_private_model(X, y, epsilon=1.0):
- """Train Diff-Privacy Logistic Regression"""
- # Smaller epsilon = Higher privacy, Lower accuracy
- dp_model = LogisticRegression(epsilon=epsilon, data_norm=10)
- dp_model.fit(X, y)
- return dp_model
+    """차등 프라이버시 로지스틱 회귀 학습"""
+    # epsilon이 작을수록 프라이버시 보호는 강해지고 정확도는 낮아짐
+    dp_model = LogisticRegression(epsilon=epsilon, data_norm=10)
+    dp_model.fit(X, y)
+    return dp_model
 \end{lstlisting}
 
-\section{Principle 간 충돌과 트레이드오프 관리}
+\section{원칙 간 충돌과 트레이드오프 관리}
 \label{sec:3.2}
 
 AI 윤리 원칙들은 개별적으로는 명확해 보이지만, 실제 구현 과정에서 서로 충돌하는 경우가 빈번하다. 
-Fairness을 높이면 정확도가 떨어지고, 투명성을 강화하면 영업비밀이 노출되며, 
+공정성을 높이면 정확도가 떨어지고, 투명성을 강화하면 영업비밀이 노출되며, 
 개인화를 추구하면 차별의 경계에 놓이게 된다. 
 이러한 트레이드오프는 기술적 최적화만으로 해결할 수 없으며,
 조직의 가치 결정과 이해관계자 간 합의가 필요하다.\cite{whittlestone2019role, selbst2019fairness}
 
 본 절에서는 실무에서 가장 빈번하게 직면하는 네 가지 트레이드오프 유형을 분석하고, 
-각 상황에서 의사결정을 Support하는 프레임워크를 제시한다.
+각 상황에서 의사결정을 지원하는 프레임워크를 제시한다.
 
 
 \subsection{공정성 vs 정확도}
@@ -225,7 +242,7 @@ Fairness을 높이면 정확도가 떨어지고, 투명성을 강화하면 영�
 
 \paragraph{트레이드오프의 본질}
 
-Fairness과 정확도 간의 트레이드오프는 AI 윤리에서 가장 많이 연구된 주제이다. 
+공정성과 정확도 간의 트레이드오프는 AI 윤리에서 가장 많이 연구된 주제이다. 
 Corbett-Davies \& Goel(2018)의 연구에 따르면, 
 특정 공정성 제약을 만족시키기 위해 모델을 조정하면 
 전체 예측 정확도가 감소하는 경향이 있다.
@@ -253,14 +270,14 @@ Corbett-Davies \& Goel(2018)의 연구에 따르면,
 
 \paragraph{트레이드오프의 정량화}
 
-공정성-정확도 트레이드오프를 정량화하기 위해 \textbf{파레토 프론티어(Pareto Frontier)} 분석with다. 
+공정성-정확도 트레이드오프를 정량화하기 위해 \textbf{파레토 프론티어(Pareto Frontier)} 분석을 활용한다. 
 파레토 프론티어는 한 목표를 개선하면 다른 목표가 반드시 악화되는 최적해들의 집합이다.
 
 \begin{figure}[htbp]
 \centering
 \begin{tikzpicture}
 \begin{axis}[
- xlabel={인구통계학적 공정성(DP) Difference},
+ xlabel={인구통계학적 공정성(DP) 차이},
  ylabel={AUC-ROC},
  xmin=0, xmax=0.3,
  ymin=0.7, ymax=0.9,
@@ -286,7 +303,7 @@ Corbett-Davies \& Goel(2018)의 연구에 따르면,
 \end{axis}
 \end{tikzpicture}
 \caption{공정성-정확도 파레토 프론티어 예시. 
-DP Difference가 감소할수록(공정성 증가) AUC-ROC가 감소하는 트레이드오프를 보여준다.}
+DP 차이가 감소할수록(공정성 증가) AUC-ROC가 감소하는 트레이드오프를 보여준다.}
 \label{fig:pareto_frontier}
 \end{figure}
 
@@ -312,7 +329,7 @@ DP Difference가 감소할수록(공정성 증가) AUC-ROC가 감소하는 트�
 AI 기본법 시행령 제10조가 지정한 11개 고위험 분야에서는 
 공정성 기준이 더 엄격하게 적용되어야 한다. 
 특히 고용.채용, 대출.신용평가, 교육.입학 분야에서는 
-정확도 손실을 감수하더라도 Fairness을 우선하는 것이 법적 요구사항에 부합한다.
+정확도 손실을 감수하더라도 공정성을 우선하는 것이 법적 요구사항에 부합한다.
 
 
 \paragraph{의사결정 가이드라인}
@@ -360,54 +377,54 @@ Equal Opportunity 적용 \\
 Fairlearn\cite{bellamy2019ai}의 \texttt{ExponentiatedGradient} 알고리즘은 
 공정성 제약을 만족하면서 정확도 손실을 최소화하는 모델을 학습한다.
 
-\begin{lstlisting}[language=Python, caption={Fairness Constrained Learning with Fairlearn}, label={lst:fairlearn_mitigation}]
+\begin{lstlisting}[language=Python, caption={Fairlearn을 활용한 공정성 제약 학습}, label={lst:fairlearn_mitigation}]
 from fairlearn.reductions import (
- ExponentiatedGradient, 
- DemographicParity,
- EqualizedOdds,
+    ExponentiatedGradient,
+    DemographicParity,
+    EqualizedOdds,
 )
 from sklearn.linear_model import LogisticRegression
 
-# Base Estimator
+# 기본 추정기(Base Estimator)
 base_estimator = LogisticRegression(solver='lbfgs', max_iter=1000)
 
-# Define Fairness Constraint
+# 공정성 제약 조건 정의
 constraint = DemographicParity(difference_bound=0.05)
-# Or: constraint = EqualizedOdds(difference_bound=0.05)
+# 또는: constraint = EqualizedOdds(difference_bound=0.05)
 
-# Train with Fairness Constraint
+# 공정성 제약 하에서 학습
 mitigator = ExponentiatedGradient(
- estimator=base_estimator,
- constraints=constraint,
- eps=0.01, # Constraint violation tolerance
+    estimator=base_estimator,
+    constraints=constraint,
+    eps=0.01,  # 제약 위반 허용 오차
 )
 
 mitigator.fit(X_train, y_train, sensitive_features=sensitive_train)
 
-# Prediction
+# 예측
 y_pred_fair = mitigator.predict(X_test)
 \end{lstlisting}
 
 \textbf{2. 후처리 임계값 조정 (Post-processing)}
 
-집단별로 다른 분류 임계값을 적용하여 Fairness을 달성하는 방법이다. 
+집단별로 다른 분류 임계값을 적용하여 공정성을 달성하는 방법이다. 
 이 방법은 모델 재학습 없이 적용 가능하다는 장점이 있다.
 
-\begin{lstlisting}[language=Python, caption={Threshold Optimization by Group}, label={lst:threshold_optimization}]
+\begin{lstlisting}[language=Python, caption={집단별 임계값 최적화}, label={lst:threshold_optimization}]
 from fairlearn.postprocessing import ThresholdOptimizer
 
-# Create ThresholdOptimizer
+# ThresholdOptimizer 생성
 postprocess = ThresholdOptimizer(
- estimator=trained_model,
- constraints="demographic_parity",
- objective="accuracy_score",
- prefit=True,
+    estimator=trained_model,
+    constraints="demographic_parity",
+    objective="accuracy_score",
+    prefit=True,
 )
 
-# Fit ThresholdOptimizer
+# ThresholdOptimizer 학습
 postprocess.fit(X_train, y_train, sensitive_features=sensitive_train)
 
-# Predict with fairness
+# 공정성이 보정된 예측
 y_pred_fair = postprocess.predict(X_test, sensitive_features=sensitive_test)
 \end{lstlisting}
 
@@ -415,7 +432,7 @@ y_pred_fair = postprocess.predict(X_test, sensitive_features=sensitive_test)
 
 여러 공정성-정확도 조합을 탐색하여 의사결정자에게 선택지를 제공한다.
 
-\begin{lstlisting}[language=Python, caption={Pareto Frontier Exploration}, label={lst:pareto_search}]
+\begin{lstlisting}[language=Python, caption={파레토 프론티어 탐색}, label={lst:pareto_search}]
 def explore_pareto_frontier(
     model_class, X_train, y_train, sensitive_train,
     X_test, y_test, sensitive_test,
@@ -445,13 +462,13 @@ def explore_pareto_frontier(
 
 
 %----------------------------------------------------------
-\subsection{투명성 vs 영업비밀/Privacy}
+\subsection{투명성 vs 영업비밀/프라이버시}
 \label{sec:3.2.2}
 
 \paragraph{트레이드오프의 본질}
 
 AI 시스템의 투명성 요구와 기업의 영업비밀 보호, 
-그리고 개인정보 Privacy 보호 간에는 본질적인 긴장이 존재한다.
+그리고 개인의 프라이버시 보호 간에는 본질적인 긴장이 존재한다.
 
 \textbf{투명성 vs 영업비밀} 측면에서, 
 모델의 알고리즘, 특성 중요도, 학습 데이터 특성 등을 공개하면 
@@ -459,11 +476,11 @@ AI 시스템의 투명성 요구와 기업의 영업비밀 보호,
 특히 금융, 보험, 신용평가 분야에서 예측 모델은 
 기업의 핵심 경쟁력이자 수년간의 R\&D 투자 결과물이다.
 
-\textbf{투명성 vs Privacy} 측면에서, 
+\textbf{투명성 vs 프라이버시} 측면에서, 
 모델 설명을 상세하게 제공하면 학습 데이터에 포함된 
 개인정보가 간접적으로 유출될 수 있다. 
-특히 멤버십 추론 Attack(Membership Inference Attack)이나 
-모델 역전 Attack(Model Inversion Attack)을 통해 
+특히 멤버십 추론 공격(Membership Inference Attack)이나 
+모델 역전 공격(Model Inversion Attack)을 통해 
 학습 데이터의 개인을 식별할 가능성이 있다.
 
 
@@ -473,14 +490,14 @@ AI 시스템의 투명성 요구와 기업의 영업비밀 보호,
 
 \begin{itemize}
  \item \textbf{투명성 요구}: 
- AI 기본법 제23조(투명성 및 설명 확보), 
+ AI 기본법 제31조(투명성 확보 의무), 
  개인정보 보호법 제37조의2(자동화된 결정에 대한 설명 요구권)
  
  \item \textbf{영업비밀 보호}: 
  부정경쟁방지 및 영업비밀보호에 관한 법률 제2조(영업비밀의 정의),
  특허법(알고리즘 특허)
  
- \item \textbf{Privacy 보호}: 
+ \item \textbf{프라이버시 보호}: 
  개인정보 보호법 제3조(개인정보 보호 원칙),
  신용정보법 제32조(개인신용정보의 제공.활용에 대한 동의)
 \end{itemize}
@@ -490,18 +507,18 @@ EU AI Act는 이 충돌을 인식하고,
 ``이러한 보호가 투명성 의무의 효과적인 이행을 저해해서는 안 된다''고 규정한다.
 
 
-\paragraph{계층적 투명성 Model}
+\paragraph{계층적 투명성 모델}
 
-이 트레이드오프를 관리하기 위해 \textbf{계층적 투명성(Tiered 투명성)} 모델을 Proposal한다. 
-이해관계자의 Role과 필요에 따라 Differential화된 수준의 정보를 제공하는 접근법이다.
+이 트레이드오프를 관리하기 위해 \textbf{계층적 투명성(Tiered Transparency)} 모델을 제안한다. 
+이해관계자의 역할과 필요에 따라 차등화된 수준의 정보를 제공하는 접근법이다.
 
 \begin{table}[htbp]
 \centering
-\caption{계층적 투명성 Model}
+\caption{계층적 투명성 모델}
 \label{tab:tiered_transparency}
 \begin{tabular}{p{2.5cm}p{3cm}p{4cm}p{4cm}}
 \toprule
-\textbf{투명성 Level} & \textbf{Target} & \textbf{제공 정보} & \textbf{보호 조치} \\
+\textbf{투명성 수준} & \textbf{대상} & \textbf{제공 정보} & \textbf{보호 조치} \\
 \midrule
 Level 1: 공개 & 
 일반 대중 & 
@@ -521,7 +538,7 @@ NDA 체결, 접근 로그 기록 \\
 Level 4: 완전 & 
 내부 거버넌스 팀 & 
 전체 모델 아키텍처, 학습 데이터 통계, 소스 코드 & 
-접근 권한 관리, 감사 Tracking \\
+접근 권한 관리, 감사 추적 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -529,13 +546,13 @@ Level 4: 완전 &
 
 \paragraph{기술적 해결 방안}
 
-투명성 보호 간의 균형을 위한 기술적 접근법을 소개한다.
+투명성과 프라이버시 보호 간의 균형을 위한 기술적 접근법을 소개한다.
 
-\textbf{1. 차분 Privacy 적용 설명(DP Explanations)}
+\textbf{1. 차분 프라이버시 적용 설명(DP Explanations)}
 
 설명 정보에 노이즈를 추가하여 개별 학습 데이터 추론을 방지한다.
 
-\begin{lstlisting}[language=Python, caption={SHAP with Differential Privacy}, label={lst:dp_shap}]
+\begin{lstlisting}[language=Python, caption={차분 프라이버시를 적용한 SHAP 설명}, label={lst:dp_shap}]
 def dp_shap_explanation(explainer, instance, epsilon=1.0, sensitivity=0.1):
     """SHAP values with Differential Privacy noise"""
     shap_values = explainer.shap_values(instance.reshape(1, -1))
@@ -549,11 +566,11 @@ def dp_shap_explanation(explainer, instance, epsilon=1.0, sensitivity=0.1):
     return shap_values + noise
 \end{lstlisting}
 
-\textbf{2. 집계 based 설명(Aggregated Explanations)}
+\textbf{2. 집계 기반 설명(Aggregated Explanations)}
 
-개별 데이터 포인트가 아닌 집계된 통계만 제공하여 Privacy를 보호한다.
+개별 데이터 포인트가 아닌 집계된 통계만 제공하여 프라이버시를 보호한다.
 
-\begin{lstlisting}[language=Python, caption={Aggregated Feature Importance}, label={lst:aggregated_explanation}]
+\begin{lstlisting}[language=Python, caption={집계 기반 특성 중요도}, label={lst:aggregated_explanation}]
 def generate_aggregated_explanation(shap_values, feature_names, min_size=100):
     """Aggregate explanation for K-Anonymity"""
     if len(shap_values) < min_size:
@@ -571,61 +588,61 @@ def generate_aggregated_explanation(shap_values, feature_names, min_size=100):
 
 \textbf{3. 모델 증류(Model Distillation)를 통한 설명}
 
-원본 모델 대신 단순화된 대리 Model(Surrogate 모델)을 공개하여 
+원본 모델 대신 단순화된 대리 모델(Surrogate Model)을 공개하여 
 핵심 알고리즘을 보호하면서 설명 가능성을 제공한다.
 
-\begin{lstlisting}[language=Python, caption={Generating Surrogate Model for Explanation}, label={lst:surrogate_model}]
+\begin{lstlisting}[language=Python, caption={설명용 서로게이트 모델 생성}, label={lst:surrogate_model}]
 from sklearn.tree import DecisionTreeClassifier
 from sklearn.metrics import accuracy_score
 
 def create_explainable_surrogate(
- original_model,
- X_train: np.ndarray,
- max_depth: int = 5,
- min_fidelity: float = 0.9,
+    original_model,
+    X_train: np.ndarray,
+    max_depth: int = 5,
+    min_fidelity: float = 0.9,
 ) -> tuple:
- """
- Create explainable surrogate for original model
- 
- Parameters
- ----------
- original_model : Any
- Original black-box model
- X_train : np.ndarray
- Learning Data
- max_depth : int
- ( )
- min_fidelity : float
- Model Minimum days 
- 
- Returns
- -------
- tuple
- ( Model, )
- """
- # Use original model predictions as labels
- y_original = original_model.predict(X_train)
- 
- # Train interpretable surrogate model
- surrogate = DecisionTreeClassifier(
- max_depth=max_depth,
- min_samples_leaf=50, # Prevent overfitting
- random_state=42,
- )
- surrogate.fit(X_train, y_original)
- 
- # Calculate fidelity
- y_surrogate = surrogate.predict(X_train)
- fidelity = accuracy_score(y_original, y_surrogate)
- 
- if fidelity < min_fidelity:
- raise ValueError(
- f" Model ({fidelity:.2%}) "
- f"Minimum ({min_fidelity:.0%}) . "
- f"max_depth Model ."
- )
- 
- return surrogate, fidelity
+    """
+    원본 모델을 근사하는 설명 가능한 서로게이트 모델 생성
+
+    Parameters
+    ----------
+    original_model : Any
+        원본 블랙박스 모델
+    X_train : np.ndarray
+        학습 데이터
+    max_depth : int
+        서로게이트 트리의 최대 깊이 (해석가능성 유지)
+    min_fidelity : float
+        서로게이트 모델의 최소 충실도 기준
+
+    Returns
+    -------
+    tuple
+        (서로게이트 모델, 충실도)
+    """
+    # 원본 모델의 예측값을 레이블로 사용
+    y_original = original_model.predict(X_train)
+
+    # 해석 가능한 서로게이트 모델 학습
+    surrogate = DecisionTreeClassifier(
+        max_depth=max_depth,
+        min_samples_leaf=50,  # 과적합 방지
+        random_state=42,
+    )
+    surrogate.fit(X_train, y_original)
+
+    # 충실도(fidelity) 계산
+    y_surrogate = surrogate.predict(X_train)
+    fidelity = accuracy_score(y_original, y_surrogate)
+
+    if fidelity < min_fidelity:
+        raise ValueError(
+            f"서로게이트 모델 충실도({fidelity:.2%})가 "
+            f"최소 기준({min_fidelity:.0%})에 미달합니다. "
+            f"max_depth를 늘리거나 다른 서로게이트 모델을 검토하세요."
+        )
+
+    return surrogate, fidelity
 \end{lstlisting}
 
 
@@ -639,15 +656,15 @@ def create_explainable_surrogate(
 표면적으로는 모두 ``개인을 적절히 대우한다''는 목표를 공유하지만, 
 실제로는 충돌할 수 있다.
 
-\textbf{개인화}는 개인의 특성, 선호, 행동 패턴에 based하여 
+\textbf{개인화}는 개인의 특성, 선호, 행동 패턴에 기반하여 
 맞춤형 서비스나 추천을 제공하는 것이다. 
 이는 사용자 경험을 향상시키고 서비스 효율성을 높인다.
 
-\textbf{차별 금지}는 민감 속성(성별, 연령, 인종 등)에 based하여 
+\textbf{차별 금지}는 민감 속성(성별, 연령, 인종 등)에 기반하여 
 불리한 대우를 하지 않는 것이다.
 
-문제는 개인화에 사용되는 특성들이 민감 속성 상관관계를 가질 때 발생한다. 
-예를 들어, 지역 based 맞춤 서비스는 특정 지역 거주자에게 
+문제는 개인화에 사용되는 특성들이 민감 속성과 상관관계를 가질 때 발생한다. 
+예를 들어, 지역 기반 맞춤 서비스는 특정 지역 거주자에게 
 더 높은 가격이나 제한된 서비스를 제공할 수 있으며, 
 이는 해당 지역의 인구 구성에 따라 간접적 차별로 이어질 수 있다.
 
@@ -658,21 +675,21 @@ def create_explainable_surrogate(
 
 \begin{table}[htbp]
 \centering
-\caption{개인화 vs 차별: 경계 Case}
+\caption{개인화 vs 차별: 경계 사례}
 \label{tab:personalization_discrimination}
 \begin{tabular}{p{3cm}p{4cm}p{3cm}p{4cm}}
 \toprule
-\textbf{Case} & \textbf{개인화 관점} & \textbf{차별 우려} & \textbf{한국 법적 Decision} \\
+\textbf{사례} & \textbf{개인화 관점} & \textbf{차별 우려} & \textbf{한국 법적 판단} \\
 \midrule
-보험료 Differential & 
+보험료 차등화 & 
 개인별 위험도에 따른 합리적 가격 책정 & 
-건강 상태, 유전 정보 based 차별 & 
-보험업법상 합리적 Differential은 허용, 유전정보 사용 금지 \\
+건강 상태, 유전 정보 기반 차별 & 
+보험업법상 합리적 차등은 허용, 유전정보 사용 금지 \\
 \midrule
-대출 금리 Differential & 
+대출 금리 차등화 & 
 신용 리스크에 따른 리스크 프리미엄 & 
-소득, 지역 based 간접 차별 & 
-신용정보법상 합리적 Differential 허용, 성별.지역 직접 사용 금지 \\
+소득, 지역 기반 간접 차별 & 
+신용정보법상 합리적 차등 허용, 성별.지역 직접 사용 금지 \\
 \midrule
 채용 추천 알고리즘 & 
 적합한 후보자-직무 매칭 & 
@@ -685,7 +702,7 @@ def create_explainable_surrogate(
 명시적 규제 없음, 사회적 논의 진행 중 \\
 \midrule
 가격 동적 책정 & 
-수요-공급 based 효율적 가격 & 
+수요-공급 기반 효율적 가격 & 
 특정 집단에 높은 가격 & 
 공정거래법 부당한 차별 금지 \\
 \bottomrule
@@ -697,170 +714,170 @@ def create_explainable_surrogate(
 
 개인화 시스템에서 프록시 차별을 탐지하고 방지하는 것이 핵심이다.
 
-\begin{lstlisting}[language=Python, caption={Proxy Discrimination Detection and Feature Removal}, label={lst:proxy_detection}]
+\begin{lstlisting}[language=Python, caption={대리변수 차별 탐지 및 특성 제거}, label={lst:proxy_detection}]
 import numpy as np
 import pandas as pd
 from typing import List, Tuple
 
 class ProxyDiscriminationDetector:
- """
- Detect and mitigate proxy discrimination
- 
- Identify features correlated with sensitive attributes
- and exclude or adjust them from personalization systems
- """
- 
- def __init__(
- self,
- sensitive_attrs: List[str],
- correlation_threshold: float = 0.3,
- ):
- """
- Parameters
- ----------
- sensitive_attrs : list
- List of sensitive attributes
- correlation_threshold : float
- Correlation threshold for proxy detection
- """
- self.sensitive_attrs = sensitive_attrs
- self.correlation_threshold = correlation_threshold
- self.proxy_map = {}
- 
- def fit(
- self,
- X: pd.DataFrame,
- sensitive_df: pd.DataFrame,
- ) -> 'ProxyDiscriminationDetector':
- """
- Learn proxy relationships
- 
- Parameters
- ----------
- X : pd.DataFrame
- Feature data
- sensitive_df : pd.DataFrame
- Sensitive attribute data
- """
- self.proxy_map = {}
- 
- # Encode sensitive attributes
- sensitive_numeric = sensitive_df.copy()
- for col in sensitive_numeric.columns:
- if sensitive_numeric[col].dtype == 'object':
- sensitive_numeric[col] = pd.factorize(sensitive_numeric[col])[0]
- 
- # Encode features
- X_numeric = X.copy()
- for col in X_numeric.columns:
- if X_numeric[col].dtype == 'object':
- X_numeric[col] = pd.factorize(X_numeric[col])[0]
- 
- # Analyze correlations
- for sens_attr in self.sensitive_attrs:
- if sens_attr not in sensitive_numeric.columns:
- continue
- 
- proxies = []
- sens_values = sensitive_numeric[sens_attr]
- 
- for feat in X_numeric.columns:
- try:
- corr = sens_values.corr(X_numeric[feat])
- if pd.notna(corr) and abs(corr) >= self.correlation_threshold:
- proxies.append({
- 'feature': feat,
- 'correlation': corr,
- 'strength': 'strong' if abs(corr) >= 0.5 else 'moderate',
- })
- except Exception:
- continue
- 
- if proxies:
- self.proxy_map[sens_attr] = sorted(
- proxies,
- key=lambda x: abs(x['correlation']),
- reverse=True
- )
- 
- return self
- 
- def get_safe_features(
- self,
- all_features: List[str],
- remove_strong_only: bool = False,
- ) -> Tuple[List[str], List[str]]:
- """
- Return list of safe features (non-proxies)
- 
- Parameters
- ----------
- all_features : list
- List of all features
- remove_strong_only : bool
- Whether to remove only strong proxies
- 
- Returns
- -------
- tuple
- ( , )
- """
- proxy_features = set()
- 
- for sens_attr, proxies in self.proxy_map.items():
- for proxy in proxies:
- if remove_strong_only and proxy['strength'] != 'strong':
- continue
- proxy_features.add(proxy['feature'])
- 
- safe_features = [f for f in all_features if f not in proxy_features]
- removed_features = list(proxy_features)
- 
- return safe_features, removed_features
- 
- def generate_report(self) -> str:
- """Generate proxy discrimination report"""
- report = "# Proxy Discrimination Analysis Report\n\n"
- 
- if not self.proxy_map:
- report += "No proxy relationships detected.\n"
- return report
- 
- for sens_attr, proxies in self.proxy_map.items():
- report += f"## Sensitive Attribute: {sens_attr}\n\n"
- report += "| Feature | Correlation | Strength | Recommendation |\n"
- report += "|---------|-------------|----------|----------------|\n"
- 
- for proxy in proxies:
- action = "Remove" if proxy['strength'] == 'strong' else "Monitor"
- report += (
- f"| {proxy['feature']} | "
- f"{proxy['correlation']:.3f} | "
- f"{proxy['strength']} | "
- f"{action} |\n"
- )
- 
- report += "\n"
- 
- return report
+    """
+    대리변수(Proxy) 차별 탐지 및 완화 도구
+
+    민감 속성과 상관관계가 높은 특성을 식별하여
+    개인화 시스템에서 제외하거나 조정한다.
+    """
+
+    def __init__(
+        self,
+        sensitive_attrs: List[str],
+        correlation_threshold: float = 0.3,
+    ):
+        """
+        Parameters
+        ----------
+        sensitive_attrs : list
+            민감 속성 목록
+        correlation_threshold : float
+            대리변수 판정 상관계수 임계값
+        """
+        self.sensitive_attrs = sensitive_attrs
+        self.correlation_threshold = correlation_threshold
+        self.proxy_map = {}
+
+    def fit(
+        self,
+        X: pd.DataFrame,
+        sensitive_df: pd.DataFrame,
+    ) -> 'ProxyDiscriminationDetector':
+        """
+        대리변수 관계 학습
+
+        Parameters
+        ----------
+        X : pd.DataFrame
+            특성 데이터
+        sensitive_df : pd.DataFrame
+            민감 속성 데이터
+        """
+        self.proxy_map = {}
+
+        # 민감 속성 인코딩
+        sensitive_numeric = sensitive_df.copy()
+        for col in sensitive_numeric.columns:
+            if sensitive_numeric[col].dtype == 'object':
+                sensitive_numeric[col] = pd.factorize(sensitive_numeric[col])[0]
+
+        # 특성 인코딩
+        X_numeric = X.copy()
+        for col in X_numeric.columns:
+            if X_numeric[col].dtype == 'object':
+                X_numeric[col] = pd.factorize(X_numeric[col])[0]
+
+        # 상관관계 분석
+        for sens_attr in self.sensitive_attrs:
+            if sens_attr not in sensitive_numeric.columns:
+                continue
+
+            proxies = []
+            sens_values = sensitive_numeric[sens_attr]
+
+            for feat in X_numeric.columns:
+                try:
+                    corr = sens_values.corr(X_numeric[feat])
+                    if pd.notna(corr) and abs(corr) >= self.correlation_threshold:
+                        proxies.append({
+                            'feature': feat,
+                            'correlation': corr,
+                            'strength': 'strong' if abs(corr) >= 0.5 else 'moderate',
+                        })
+                except Exception:
+                    continue
+
+            if proxies:
+                self.proxy_map[sens_attr] = sorted(
+                    proxies,
+                    key=lambda x: abs(x['correlation']),
+                    reverse=True
+                )
+
+        return self
+
+    def get_safe_features(
+        self,
+        all_features: List[str],
+        remove_strong_only: bool = False,
+    ) -> Tuple[List[str], List[str]]:
+        """
+        대리변수가 아닌 안전한 특성 목록 반환
+
+        Parameters
+        ----------
+        all_features : list
+            전체 특성 목록
+        remove_strong_only : bool
+            강한 대리변수만 제거할지 여부
+
+        Returns
+        -------
+        tuple
+            (안전한 특성 목록, 제거된 특성 목록)
+        """
+        proxy_features = set()
+
+        for sens_attr, proxies in self.proxy_map.items():
+            for proxy in proxies:
+                if remove_strong_only and proxy['strength'] != 'strong':
+                    continue
+                proxy_features.add(proxy['feature'])
+
+        safe_features = [f for f in all_features if f not in proxy_features]
+        removed_features = list(proxy_features)
+
+        return safe_features, removed_features
+
+    def generate_report(self) -> str:
+        """대리변수 차별 분석 보고서 생성"""
+        report = "# 대리변수 차별 분석 보고서\n\n"
+
+        if not self.proxy_map:
+            report += "탐지된 대리변수 관계가 없습니다.\n"
+            return report
+
+        for sens_attr, proxies in self.proxy_map.items():
+            report += f"## 민감 속성: {sens_attr}\n\n"
+            report += "| 특성 | 상관계수 | 강도 | 권고 조치 |\n"
+            report += "|------|---------|------|----------|\n"
+
+            for proxy in proxies:
+                action = "제거" if proxy['strength'] == 'strong' else "모니터링"
+                report += (
+                    f"| {proxy['feature']} | "
+                    f"{proxy['correlation']:.3f} | "
+                    f"{proxy['strength']} | "
+                    f"{action} |\n"
+                )
+
+            report += "\n"
+
+        return report
 \end{lstlisting}
 
 
 \paragraph{공정한 개인화 프레임워크}
 
-개인화와 Fairness을 동시에 달성하기 위한 프레임워크를 제시한다.
+개인화와 공정성을 동시에 달성하기 위한 프레임워크를 제시한다.
 
 \begin{enumerate}
- \item \textbf{프록시 감사(Proxy 감사)}: 
+ \item \textbf{프록시 감사(Proxy Audit)}: 
  개인화에 사용되는 모든 특성에 대해 민감 속성의 상관관계 분석
  
- \item \textbf{영향 평가(Impact 평가)}: 
+ \item \textbf{영향 평가(Impact Assessment)}: 
  개인화 결과가 민감 속성 집단 간에 어떻게 분포하는지 분석
  
  \item \textbf{제약 적용(Constraint Application)}: 
  집단 간 결과 격차가 임계값을 초과하면 개인화 강도 조절
  
- \item \textbf{지속 모니터링(Continuous 모니터링)}: 
+ \item \textbf{지속 모니터링(Continuous Monitoring)}: 
  실시간으로 공정성 메트릭을 추적하고 이상 감지 시 알림
 \end{enumerate}
 
@@ -872,10 +889,10 @@ class ProxyDiscriminationDetector:
 앞서 살펴본 트레이드오프들은 기술적 최적화만으로 해결할 수 없다. 
 조직은 자신의 가치관, 사업 맥락, 법적 요구사항을 종합적으로 고려하여
 원칙 간 우선순위를 결정해야 한다.\cite{friedman2019value, floridi2022unified} 
-본 절에서는 이러한 의사결정을 체계적으로 Support하는 프레임워크를 제시한다.
+본 절에서는 이러한 의사결정을 체계적으로 지원하는 프레임워크를 제시한다.
 
 
-\paragraph{Principle 우선순위 결정 4단계 프로세스}
+\paragraph{원칙 우선순위 결정 4단계 프로세스}
 
 \begin{figure}[htbp]
 \centering
@@ -887,7 +904,7 @@ class ProxyDiscriminationDetector:
 
 \node[box] (step1) {1. 맥락 분석\\Context Analysis};
 \node[box, right of=step1] (step2) {2. 이해관계자 식별\\Stakeholder Mapping};
-\node[box, right of=step2] (step3) {3. 가치 Alignment\\Value Alignment};
+\node[box, right of=step2] (step3) {3. 가치 정렬\\Value Alignment};
 \node[box, right of=step3] (step4) {4. 결정 및 문서화\\Decision \& Documentation};
 
 \draw[arrow] (step1) -- (step2);
@@ -895,7 +912,7 @@ class ProxyDiscriminationDetector:
 \draw[arrow] (step3) -- (step4);
 
 \end{tikzpicture}
-\caption{Principle 우선순위 결정 4단계 프로세스}
+\caption{원칙 우선순위 결정 4단계 프로세스}
 \label{fig:priority_process}
 \end{figure}
 
@@ -904,8 +921,8 @@ class ProxyDiscriminationDetector:
 AI 시스템이 배포될 맥락을 분석하여 어떤 원칙이 특히 중요한지 파악한다.
 
 \begin{itemize}
- \item \textbf{리스크 Level}: 시행령 제10조 고위험 분야 해당 여부
- \item \textbf{영향 Scope}: 영향받는 개인의 수와 영향의 심각성
+ \item \textbf{리스크 수준}: 시행령 제10조 고위험 분야 해당 여부
+ \item \textbf{영향 범위}: 영향받는 개인의 수와 영향의 심각성
  \item \textbf{가역성}: 결정 번복 가능성
  \item \textbf{대안 존재}: AI 외 대안적 의사결정 방법 존재 여부
  \item \textbf{법적 요구사항}: 적용되는 법률 및 규제
@@ -922,13 +939,13 @@ AI 시스템과 관련된 모든 이해관계자를 식별하고,
 \label{tab:stakeholder_analysis}
 \begin{tabular}{p{2.5cm}p{3cm}p{3cm}p{2.5cm}p{2.5cm}}
 \toprule
-\textbf{이해관계자} & \textbf{이익} & \textbf{우려사항} & \textbf{영향력} & \textbf{우선 Principle} \\
+\textbf{이해관계자} & \textbf{이익} & \textbf{우려사항} & \textbf{영향력} & \textbf{우선 원칙} \\
 \midrule
 최종 사용자 & 
 편의성, 공정한 대우 & 
-차별, Privacy 침해 & 
+차별, 프라이버시 침해 & 
 낮음 & 
-공정성, Privacy \\
+공정성, 프라이버시 \\
 \midrule
 비즈니스 오너 & 
 수익, 효율성 & 
@@ -951,154 +968,154 @@ AI 시스템과 관련된 모든 이해관계자를 식별하고,
 \end{tabular}
 \end{table}
 
-\textbf{3단계: 가치 Alignment(Value 정렬)}
+\textbf{3단계: 가치 정렬(Value Alignment)}
 
 조직의 미션, 비전, 핵심 가치와 AI 윤리 원칙을 정렬한다.
 
-\begin{lstlisting}[language=Python, caption={Principle Priority Scoring}, label={lst:priority_scoring}]
+\begin{lstlisting}[language=Python, caption={원칙 우선순위 점수화}, label={lst:priority_scoring}]
 from typing import Dict, List
 from dataclasses import dataclass
 
 @dataclass
 class PrincipleWeight:
- """Weights for each principle"""
- fairness: float = 0.0
- transparency: float = 0.0
- accountability: float = 0.0
- safety: float = 0.0
- privacy: float = 0.0
- accuracy: float = 0.0
- 
- def normalize(self) -> 'PrincipleWeight':
- """Normalize weights (sum to 1)"""
- total = (
- self.fairness + self.transparency + self.accountability +
- self.safety + self.privacy + self.accuracy
- )
- if total == 0:
- return self
- return PrincipleWeight(
- fairness=self.fairness / total,
- transparency=self.transparency / total,
- accountability=self.accountability / total,
- safety=self.safety / total,
- privacy=self.privacy / total,
- accuracy=self.accuracy / total,
- )
+    """윤리 원칙별 가중치"""
+    fairness: float = 0.0
+    transparency: float = 0.0
+    accountability: float = 0.0
+    safety: float = 0.0
+    privacy: float = 0.0
+    accuracy: float = 0.0
+
+    def normalize(self) -> 'PrincipleWeight':
+        """가중치 정규화 (합계 1)"""
+        total = (
+            self.fairness + self.transparency + self.accountability +
+            self.safety + self.privacy + self.accuracy
+        )
+        if total == 0:
+            return self
+        return PrincipleWeight(
+            fairness=self.fairness / total,
+            transparency=self.transparency / total,
+            accountability=self.accountability / total,
+            safety=self.safety / total,
+            privacy=self.privacy / total,
+            accuracy=self.accuracy / total,
+        )
 
 
 def calculate_principle_priority(
- context: Dict[str, any],
- stakeholder_weights: Dict[str, float],
- stakeholder_priorities: Dict[str, PrincipleWeight],
+    context: Dict[str, any],
+    stakeholder_weights: Dict[str, float],
+    stakeholder_priorities: Dict[str, PrincipleWeight],
 ) -> PrincipleWeight:
- """
- Calculate priority based on context and stakeholders
- 
- Parameters
- ----------
- context : dict
- Context analysis result {'high_risk': bool, 'impact_severity': float, ...}
- stakeholder_weights : dict
- Stakeholder weights {'user': 0.3, 'business': 0.3, 'regulator': 0.4}
- stakeholder_priorities : dict
- Stakeholder principle priorities
- 
- Returns
- -------
- PrincipleWeight
- Combined principle priority
- """
- # Initialize base weights
- combined = PrincipleWeight()
- 
- # Aggregate stakeholder weights
- for stakeholder, weight in stakeholder_weights.items():
- if stakeholder not in stakeholder_priorities:
- continue
- 
- sp = stakeholder_priorities[stakeholder]
- combined.fairness += weight * sp.fairness
- combined.transparency += weight * sp.transparency
- combined.accountability += weight * sp.accountability
- combined.safety += weight * sp.safety
- combined.privacy += weight * sp.privacy
- combined.accuracy += weight * sp.accuracy
- 
- # Adjust based on context
- if context.get('high_risk', False):
- # High-risk: Boost Fairness, Accountability, Safety
- combined.fairness *= 1.5
- combined.accountability *= 1.3
- combined.safety *= 1.3
- 
- if context.get('privacy_sensitive', False):
- # Privacy sensitive: Boost Privacy
- combined.privacy *= 1.5
- 
- if context.get('high_impact', False):
- # High impact: Boost Transparency, Accountability
- combined.transparency *= 1.3
- combined.accountability *= 1.3
- 
- return combined.normalize()
+    """
+    맥락과 이해관계자를 반영한 원칙 우선순위 계산
+
+    Parameters
+    ----------
+    context : dict
+        맥락 분석 결과 {'high_risk': bool, 'impact_severity': float, ...}
+    stakeholder_weights : dict
+        이해관계자 가중치 {'user': 0.3, 'business': 0.3, 'regulator': 0.4}
+    stakeholder_priorities : dict
+        이해관계자별 원칙 우선순위
+
+    Returns
+    -------
+    PrincipleWeight
+        통합된 원칙 우선순위
+    """
+    # 기본 가중치 초기화
+    combined = PrincipleWeight()
+
+    # 이해관계자 가중치 합산
+    for stakeholder, weight in stakeholder_weights.items():
+        if stakeholder not in stakeholder_priorities:
+            continue
+
+        sp = stakeholder_priorities[stakeholder]
+        combined.fairness += weight * sp.fairness
+        combined.transparency += weight * sp.transparency
+        combined.accountability += weight * sp.accountability
+        combined.safety += weight * sp.safety
+        combined.privacy += weight * sp.privacy
+        combined.accuracy += weight * sp.accuracy
+
+    # 맥락 기반 조정
+    if context.get('high_risk', False):
+        # 고위험: 공정성·책임성·안전성 강화
+        combined.fairness *= 1.5
+        combined.accountability *= 1.3
+        combined.safety *= 1.3
+
+    if context.get('privacy_sensitive', False):
+        # 개인정보 민감: 프라이버시 강화
+        combined.privacy *= 1.5
+
+    if context.get('high_impact', False):
+        # 고영향: 투명성·책임성 강화
+        combined.transparency *= 1.3
+        combined.accountability *= 1.3
+
+    return combined.normalize()
 
 
-# Example
+# 예시: 채용 AI 시스템의 원칙 우선순위 계산
 def example_priority_calculation():
- """Example: Recruiting AI System priority calculation"""
- 
- # Context Analysis
- context = {
- 'high_risk': True, # High-risk area: Employment/Recruiting
- 'privacy_sensitive': True, # Processing personal data
- 'high_impact': True, # Impact on employment
- }
- 
- # Stakeholder Weights
- stakeholder_weights = {
- 'job_applicants': 0.35,
- 'hr_team': 0.25,
- 'regulator': 0.25,
- 'company_leadership': 0.15,
- }
- 
- # Stakeholder Priorities
- stakeholder_priorities = {
- 'job_applicants': PrincipleWeight(
- fairness=0.35, transparency=0.25, privacy=0.20,
- accountability=0.10, safety=0.05, accuracy=0.05
- ),
- 'hr_team': PrincipleWeight(
- accuracy=0.30, fairness=0.25, transparency=0.15,
- accountability=0.15, safety=0.10, privacy=0.05
- ),
- 'regulator': PrincipleWeight(
- fairness=0.30, accountability=0.25, transparency=0.20,
- privacy=0.15, safety=0.05, accuracy=0.05
- ),
- 'company_leadership': PrincipleWeight(
- accuracy=0.25, fairness=0.20, accountability=0.20,
- transparency=0.15, safety=0.10, privacy=0.10
- ),
- }
- 
- priority = calculate_principle_priority(
- context, stakeholder_weights, stakeholder_priorities
- )
- 
- return priority
+    """예시: 채용 AI 시스템 원칙 우선순위 계산"""
+
+    # 맥락 분석
+    context = {
+        'high_risk': True,          # 고위험 영역: 고용/채용
+        'privacy_sensitive': True,  # 개인정보 처리
+        'high_impact': True,        # 고용에 미치는 영향
+    }
+
+    # 이해관계자 가중치
+    stakeholder_weights = {
+        'job_applicants': 0.35,
+        'hr_team': 0.25,
+        'regulator': 0.25,
+        'company_leadership': 0.15,
+    }
+
+    # 이해관계자별 원칙 우선순위
+    stakeholder_priorities = {
+        'job_applicants': PrincipleWeight(
+            fairness=0.35, transparency=0.25, privacy=0.20,
+            accountability=0.10, safety=0.05, accuracy=0.05
+        ),
+        'hr_team': PrincipleWeight(
+            accuracy=0.30, fairness=0.25, transparency=0.15,
+            accountability=0.15, safety=0.10, privacy=0.05
+        ),
+        'regulator': PrincipleWeight(
+            fairness=0.30, accountability=0.25, transparency=0.20,
+            privacy=0.15, safety=0.05, accuracy=0.05
+        ),
+        'company_leadership': PrincipleWeight(
+            accuracy=0.25, fairness=0.20, accountability=0.20,
+            transparency=0.15, safety=0.10, privacy=0.10
+        ),
+    }
+
+    priority = calculate_principle_priority(
+        context, stakeholder_weights, stakeholder_priorities
+    )
+
+    return priority
 \end{lstlisting}
 
 \textbf{4단계: 결정 및 문서화(Decision \& Documentation)}
 
 최종 우선순위를 결정하고, 그 근거를 문서화한다. 
-시행령 제15조에 따라 이 문서는 \textbf{5년간 보관}해야 한다.
+AI 기본법 제34조의 문서 작성·보관 의무에 따라 이 문서는 \textbf{5년간 보관}하는 것을 권장한다(보존 기간은 내부 정책 기준).
 
 
 \paragraph{충돌 해결 의사결정 트리}
 
-원칙 간 충돌 상황에서 빠른 의사결정을 Support하는 의사결정 트리를 제시한다.
+원칙 간 충돌 상황에서 빠른 의사결정을 지원하는 의사결정 트리를 제시한다.
 
 \begin{figure}[htbp]
 \centering
@@ -1139,7 +1156,7 @@ def example_priority_calculation():
  };
 
 \end{tikzpicture}
-\caption{Principle 충돌 해결 의사결정 트리}
+\caption{원칙 충돌 해결 의사결정 트리}
 \label{fig:decision_tree}
 \end{figure}
 
@@ -1188,7 +1205,7 @@ def example_priority_calculation():
 \vspace{2pt}
 - 최종 사용자: \_\_\_\_\_\_\_\_ \\
 - 비즈니스 오너: \_\_\_\_\_\_\_\_ \\
-- 법무/준수: \_\_\_\_\_\_\_\_ \\
+- 법무/컴플라이언스: \_\_\_\_\_\_\_\_ \\
 - AI 거버넌스 담당: \_\_\_\_\_\_\_\_
 \vspace{2pt}
 \end{minipage} \\
@@ -1233,7 +1250,7 @@ def example_priority_calculation():
 \end{table}
 
 
-\paragraph{트레이드오프 관리의 핵심 Principle}
+\paragraph{트레이드오프 관리의 핵심 원칙}
 
 본 절의 내용을 종합하여 트레이드오프 관리의 핵심 원칙을 정리한다.
 
@@ -1260,7 +1277,7 @@ def example_priority_calculation():
  결정 내용과 근거를 이해관계자에게 투명하게 공개한다.
 \end{enumerate}
 
-\section{Ethics 원칙의 문서화와 커뮤니케이션}
+\section{윤리 원칙의 문서화와 커뮤니케이션}
 
 윤리적 검토 과정은 반드시 기록으로 남아야 한다.\cite{madaio2020co} 이는 향후 법적 분쟁 시 '상당한 주의(Due Diligence)'를 기울였음을 입증하는 증거가 된다\cite{raji2020closing}.
 
@@ -1270,7 +1287,7 @@ def example_priority_calculation():
  \item \textbf{참여자}: 윤리위원회 위원, 법무팀, 개발팀, 외부 전문가.
  \item \textbf{논의 내용}: 찬성 및 반대 의견의 요지.
  \item \textbf{결정 사항}: 조건부 승인(추가 안전장치 마련 조건) 또는 반려.
- \item \textbf{사후 관리}: 결정 사항의 이행 여부 Check 계획.
+ \item \textbf{사후 관리}: 결정 사항의 이행 여부 점검 계획.
 \end{itemize}
 
 \begin{practicaltool}{AI 윤리 원칙 운용화 워크시트}
@@ -1278,17 +1295,17 @@ def example_priority_calculation():
 
 \begin{tabular}{|p{0.2\textwidth}|p{0.25\textwidth}|p{0.25\textwidth}|p{0.2\textwidth}|}
 \hline
-\textbf{핵심 가치} & \textbf{Definition (정의)} & \textbf{측정 지표 (지표)} & \textbf{허용 기준 (Threshold)} \\ \hline
-\textbf{공정성} & 채용 AI가 성별에 따른 차별을 하지 않음 & 인구통계학적 공정성(DP) Difference & 0.1 미만 (10\% 이내 차이) \\ \hline
+\textbf{핵심 가치} & \textbf{정의(Definition)} & \textbf{측정 지표(Metric)} & \textbf{허용 기준 (Threshold)} \\ \hline
+\textbf{공정성} & 채용 AI가 성별에 따른 차별을 하지 않음 & 인구통계학적 공정성(DP) 차이 & 0.1 미만 (10\% 이내 차이) \\ \hline
 \textbf{안전성} & 챗봇이 유해한 콘텐츠를 생성하지 않음 & 독성 점수 (Toxicity Score, API 활용) & 0.01 미만 \\ \hline
 \textbf{개인정보보호} & 학습 데이터에 식별 정보가 포함되지 않음 & PII 검출 건수 & 0건 (완전 제거) \\ \hline
 \textbf{투명성} & 사용자가 AI와의 상호작용임을 인지함 & 사용자 인지율 설문조사 & 95\% 이상 \\ \hline
 \end{tabular}
 \end{practicaltool}
 
-\begin{practicaltool}{Principle 충돌 해결 의사결정 트리}
+\begin{practicaltool}{원칙 충돌 해결 의사결정 트리}
 \begin{enumerate}
- \item \textbf{질문 1}: 해당 충돌이 법적 의무 사항(Legal 요구사항)과 관련이 있는가?
+ \item \textbf{질문 1}: 해당 충돌이 법적 의무 사항(Legal Requirement)과 관련이 있는가?
  \begin{itemize}
  \item Yes $\rightarrow$ 법적 의무를 무조건 우선.
  \item No $\rightarrow$ 질문 2로 이동.

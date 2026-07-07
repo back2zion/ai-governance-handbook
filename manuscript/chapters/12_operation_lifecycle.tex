@@ -1,22 +1,22 @@
 %----------------------------------------------------------
-% 제12장. Model Retire와 Archiving
+% 제12장. 모델 은퇴와 아카이빙
 %----------------------------------------------------------
 
-\chapter{Model Retire와 Archiving}
+\chapter{모델 은퇴와 아카이빙}
 \label{ch:model_retirement}
 
-AI 시스템의 생명주기는 배포와 운영으로 끝나지 않는다\cite{kreuzberger2023machine}. 모든 모델은 언젠가 Retire되며, 이 과정 역시 거버넌스의 중요한 영역이다. 체계적인 Retire 프로세스\cite{ashmore2021assuring}가 없으면 레거시 시스템이 방치되어 보안 위험이 되거나, 귀중한 지식이 소실되고, 규제 준수에 문제가 발생\cite{mokander2022conformity}한다. 특히 소유자가 불분명한 채 Resource만 소모하는 \textbf{'좀비 Model(Zombie Models)'}은 전사적 AI 거버넌스의 사각지대 중 하나이다 \cite{sculley2015hidden}.
+AI 시스템의 생명주기는 배포와 운영으로 끝나지 않는다\cite{kreuzberger2023machine}. 모든 모델은 언젠가 은퇴되며, 이 과정 역시 거버넌스의 중요한 영역이다. 체계적인 은퇴 프로세스\cite{ashmore2021assuring}가 없으면 레거시 시스템이 방치되어 보안 위험이 되거나, 귀중한 지식이 소실되고, 규제 준수에 문제가 발생\cite{mokander2022conformity}한다. 특히 소유자가 불분명한 채 자원만 소모하는 \textbf{'좀비 모델(Zombie Models)'}은 전사적 AI 거버넌스의 사각지대 중 하나이다 \cite{sculley2015hidden}.
 
-본 장에서는 모델 Retire의 기준, 안전한 Retire 절차, Archiving 전략, 지식 보존\cite{sato2019continuous} 방법을 다룬다. 나아가 생성형 AI 시대의 LLM\cite{bommasani2021opportunities} 파인튜닝 모델 및 RAG\cite{lewis2020retrieval} 시스템 구성요소의 Retire 전략, 좀비 모델\cite{tamburri2020sustainable} 탐지 자동화, 그리고 EU AI Act가 요구하는 10년 문서 보존\cite{ebers2021european} 의무에 대응하는 실무 가이드를 제시한다.
+본 장에서는 모델 은퇴의 기준, 안전한 은퇴 절차, 아카이빙 전략, 지식 보존\cite{sato2019continuous} 방법을 다룬다. 나아가 생성형 AI 시대의 LLM\cite{bommasani2021opportunities} 파인튜닝 모델 및 RAG\cite{lewis2020retrieval} 시스템 구성요소의 은퇴 전략, 좀비 모델\cite{tamburri2020sustainable} 탐지 자동화, 그리고 EU AI Act가 요구하는 10년 문서 보존\cite{ebers2021european} 의무에 대응하는 실무 가이드를 제시한다.
 
 %----------------------------------------------------------
-\section{Model Retire 기준과 트리거}
+\section{모델 은퇴 기준과 트리거}
 \label{sec:12.1}
 
-\subsection{Retirement 결정의 복잡성}
+\subsection{은퇴 결정의 복잡성}
 \label{sec:12.1.1}
 
-Model Retirement 결정은 단순하지 않다. Technical적, Business적, 규제적 요인이 복합적으로 작용한다.
+모델 은퇴 결정은 단순하지 않다. 기술적, 비즈니스적, 규제적 요인이 복합적으로 작용한다.
 
 \begin{figure}[htbp]
 \centering
@@ -27,13 +27,13 @@ Model Retirement 결정은 단순하지 않다. Technical적, Business적, 규�
 ]
 
 % 중앙
-\node[center] (decision) at (0, 0) {Retire\\결정};
+\node[center] (decision) at (0, 0) {은퇴\\결정};
 
 % 4대 요인
-\node[factor, fill=blue!20] (tech) at (0, 3) {\textbf{Technical적 요인}\\성능 Degradation, Technical 노후화};
-\node[factor, fill=green!20] (biz) at (3.5, 0) {\textbf{Business 요인}\\가치 상실, 전략 변화};
-\node[factor, fill=orange!20] (reg) at (0, -3) {\textbf{규제 요인}\\Regulatory Change, 컴플라이언스};
-\node[factor, fill=purple!20] (ops) at (-3.5, 0) {\textbf{Operational 요인}\\비용, 유지보수 부담};
+\node[factor, fill=blue!20] (tech) at (0, 3) {\textbf{기술적 요인}\\성능 저하, 기술 노후화};
+\node[factor, fill=green!20] (biz) at (3.5, 0) {\textbf{비즈니스 요인}\\가치 상실, 전략 변화};
+\node[factor, fill=orange!20] (reg) at (0, -3) {\textbf{규제 요인}\\규제 변화, 컴플라이언스};
+\node[factor, fill=purple!20] (ops) at (-3.5, 0) {\textbf{운영 요인}\\비용, 유지보수 부담};
 
 % 연결
 \draw[->, thick] (tech) -- (decision);
@@ -42,11 +42,11 @@ Model Retirement 결정은 단순하지 않다. Technical적, Business적, 규�
 \draw[->, thick] (ops) -- (decision);
 
 \end{tikzpicture}
-\caption{Model Retirement 결정의 4대 요인}
+\caption{모델 은퇴 결정의 4대 요인}
 \label{fig:retirement_factors}
 \end{figure}
 
-특히 정기적인 \textbf{'Model 건강검진'}을 통해 6개월 이상 사용량이 없거나 ROI가 급감한 '좀비 Model'을 탐지하는 프로세스가 12.1.3절의 프레임워크에 포함되어야 한다.\cite{shankar2022operationalizing}
+특히 정기적인 \textbf{'모델 건강검진'}을 통해 6개월 이상 사용량이 없거나 ROI가 급감한 '좀비 모델'을 탐지하는 프로세스가 12.1.3절의 프레임워크에 포함되어야 한다.\cite{shankar2022operationalizing}
 
 \subsection{전사 리소스 최적화 KPI와 ROI}
 \label{sec:12.1.3_kpi}
@@ -54,26 +54,26 @@ Model Retirement 결정은 단순하지 않다. Technical적, Business적, 규�
 좀비 모델의 방치는 단순히 기술적 부채를 넘어 경영 효율성에 직접적인 타격을 준다. 이를 관리하기 위해 다음과 같은 \textbf{리소스 최적화 KPI}를 전사 거버넌스 지표에 관리할 것을 권고한다.
 
 \begin{itemize}
- \item \textbf{인프라 가용성 회수율(인프라 Reclamation Rate)}: Retire를 통해 회수된 GPU/CPU 자원 및 스토리지의 비율. 이는 클라우드 비용 절감으로 직결된다.
+ \item \textbf{인프라 가용성 회수율(인프라 Reclamation Rate)}: 은퇴를 통해 회수된 GPU/CPU 자원 및 스토리지의 비율. 이는 클라우드 비용 절감으로 직결된다.
  \item \textbf{운영 복잡도 감소 지수(Operational Complexity Reduction)}: 관리 대상 모델 수의 최적화를 통해 운영 인력의 1인당 관리 모델 수를 적정 수준으로 유지.
  \item \textbf{AI 자산 회전율(AI Asset Turnover)}: 개발된 모델 중 실제 비즈니스 가치를 창출하며 운영 중인 모델의 비중.
 \end{itemize}
 
 이러한 지표들은 경영진에게 AI 거버넌스가 단순한 '규제 대응'이 아니라 \textbf{'비용 최적화와 이익 극대화'}를 위한 전략적 도구임을 입증하는 핵심 근거가 된다.
 
-\subsection{Retire 트리거 분류}
+\subsection{은퇴 트리거 분류}
 \label{sec:12.1.2}
 
 \begin{table}[htbp]
 \centering
-\caption{Model Retire 트리거 분류}
+\caption{모델 은퇴 트리거 분류}
 \label{tab:retirement_triggers}
 \begin{tabularx}{\textwidth}{p{2.5cm}p{3.5cm}X}
 \toprule
 \textbf{카테고리} & \textbf{트리거} & \textbf{설명 및 결정 기준} \\
 \midrule
-\multirow{4}{*}{\textbf{Technical적}} &
-성능 Degradation (드리프트\cite{paleyes2022challenges}) &
+\multirow{4}{*}{\textbf{기술적}} &
+성능 저하 (드리프트\cite{paleyes2022challenges}) &
 모니터링 KPI가 임계값 이하로 지속 하락;
 재학습으로 회복 불가 \\
 \cmidrule{2-3}
@@ -82,18 +82,18 @@ Model Retirement 결정은 단순하지 않다. Technical적, Business적, 규�
 경쟁력 상실 \\
 \cmidrule{2-3}
 & Tech Stack EOL &
-의존 프레임워크/라이브러리 Support 종료 \\
+의존 프레임워크/라이브러리 지원 종료 \\
 \cmidrule{2-3}
 & Security Vulnerability &
 해결 불가능한 보안 이슈 발견 \\
 \midrule
-\multirow{3}{*}{\textbf{Business}} &
+\multirow{3}{*}{\textbf{비즈니스}} &
 Business Value Loss &
 ROI 미달; 사용량 급감;
 대상 업무 폐지 \\
 \cmidrule{2-3}
-& 전략 Change &
-사업 방향 Migration;
+& 전략 변화 &
+사업 방향 전환;
 해당 영역 철수 \\
 \cmidrule{2-3}
 & Replacement Ready &
@@ -104,38 +104,34 @@ Regulatory Change &
 관련 규제 변경으로 준수 불가;
 금지 대상 지정 \\
 \cmidrule{2-3}
-& 컴플라이언스 Failure &
+& 컴플라이언스 실패 &
 감사 지적; 규제 위반 확인 \\
 \cmidrule{2-3}
 & Ethical Issue &
 심각한 편향, 차별 문제 확인;
 해결 불가 \\
 \midrule
-\multirow{3}{*}{\textbf{Operational}} &
+\multirow{3}{*}{\textbf{운영}} &
 Maintenance Cost &
 운영 비용이 가치 초과;
 전문 인력 부재 \\
 \cmidrule{2-3}
-& 인프라 Constraint &
-필요 인프라 Support 종료;
+& 인프라 제약 &
+필요 인프라 지원 종료;
 마이그레이션 불가 \\
 \cmidrule{2-3}
 & Integration Complexity &
-시스템 간 Integration 문제 누적;
-Technical 부채 과다\cite{sculley2015hidden} \\
+시스템 간 통합 문제 누적;
+기술 부채 과다\cite{sculley2015hidden} \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
 
-\subsection{Retirement Decision 프레임워크}
+\subsection{은퇴 결정 프레임워크}
 \label{sec:12.1.3}
 
-\begin{lstlisting}[language=Python, caption={Model Retirement Decision Framework}, label={lst:retirement_decision}]
-"""
-Model Retirement Decision Framework - Trigger Detection and Decision Support
-"""
-
+\begin{lstlisting}[language=Python, caption={모델 은퇴 결정 프레임워크}, label={lst:retirement_decision}]
 from dataclasses import dataclass, field
 from typing import Dict, List, Optional, Tuple
 from datetime import date, datetime, timedelta
@@ -143,292 +139,304 @@ from enum import Enum
 import numpy as np
 
 class RetirementTrigger(Enum):
- """Retirement Trigger Type"""
- # Technical
- PERFORMANCE_DEGRADATION = "Performance Degradation"
- MODEL_OBSOLESCENCE = "Model Obsolescence"
- TECH_STACK_EOL = "Tech Stack EOL"
- SECURITY_VULNERABILITY = "Security Vulnerability"
+    """은퇴 트리거 유형"""
+    # Technical
+    PERFORMANCE_DEGRADATION = "Performance Degradation"
+    MODEL_OBSOLESCENCE = "Model Obsolescence"
+    TECH_STACK_EOL = "Tech Stack EOL"
+    SECURITY_VULNERABILITY = "Security Vulnerability"
 
- # Business
- BUSINESS_VALUE_LOSS = "Business Value Loss"
- STRATEGY_CHANGE = "Strategy Change"
- REPLACEMENT_READY = "Replacement Ready"
+    # Business
+    BUSINESS_VALUE_LOSS = "Business Value Loss"
+    STRATEGY_CHANGE = "Strategy Change"
+    REPLACEMENT_READY = "Replacement Ready"
 
- # Regulation
- REGULATORY_CHANGE = "Regulatory Change"
- COMPLIANCE_FAILURE = "Compliance Failure"
- ETHICAL_ISSUE = "Ethical Issue"
+    # Regulation
+    REGULATORY_CHANGE = "Regulatory Change"
+    COMPLIANCE_FAILURE = "Compliance Failure"
+    ETHICAL_ISSUE = "Ethical Issue"
 
- # Operational
- MAINTENANCE_COST = "Maintenance Cost"
- INFRASTRUCTURE_CONSTRAINT = "Infrastructure Constraint"
- INTEGRATION_COMPLEXITY = "Integration Complexity"
+    # Operational
+    MAINTENANCE_COST = "Maintenance Cost"
+    INFRASTRUCTURE_CONSTRAINT = "Infrastructure Constraint"
+    INTEGRATION_COMPLEXITY = "Integration Complexity"
 
 class RetirementUrgency(Enum):
- """Retirement Urgency"""
- IMMEDIATE = "Immediate Retirement" # 24 URGENT = "Urgent Retirement" # 1 PLANNED = "Planned Retirement" # 1-3months
- SCHEDULED = "Scheduled Retirement" # 3months
+    """은퇴 긴급도"""
+    IMMEDIATE = "Immediate Retirement"   # 24시간 내
+    URGENT = "Urgent Retirement"         # 1주 내
+    PLANNED = "Planned Retirement"       # 1~3개월 내
+    SCHEDULED = "Scheduled Retirement"   # 3개월 이후
 
 class RetirementDecision(Enum):
- """Retirement Decision"""
- RETIRE = "Retire"
- REMEDIATE = "Remediate and Maintain"
- MONITOR = "Continue Monitoring"
- DEFER = "Defer Decision"
+    """은퇴 의사결정"""
+    RETIRE = "Retire"
+    REMEDIATE = "Remediate and Maintain"
+    MONITOR = "Continue Monitoring"
+    DEFER = "Defer Decision"
 
 @dataclass
 class ModelHealthMetrics:
- """Model Health Metrics"""
- model_id: str
- assessment_date: date
+    """모델 건강도 메트릭"""
+    model_id: str
+    assessment_date: date
 
- # Performance Metric
- current_accuracy: float = 0.0
- baseline_accuracy: float = 0.0
- accuracy_trend: str = "stable" # improving, stable, declining
- drift_score: float = 0.0 # 0-1, 1 # Business Metric
- daily_predictions: int = 0
- usage_trend: str = "stable"
- estimated_monthly_value: float = 0.0
- estimated_monthly_cost: float = 0.0
+    # Performance Metric
+    current_accuracy: float = 0.0
+    baseline_accuracy: float = 0.0
+    accuracy_trend: str = "stable"  # improving, stable, declining
+    drift_score: float = 0.0        # 0-1, 1에 가까울수록 심각
 
- # Operational Metric
- incidents_last_90days: int = 0
- avg_latency_ms: float = 0.0
- uptime_percent: float = 99.9
- maintenance_hours_monthly: float = 0.0
+    # Business Metric
+    daily_predictions: int = 0
+    usage_trend: str = "stable"
+    estimated_monthly_value: float = 0.0
+    estimated_monthly_cost: float = 0.0
 
- # Compliance Metric
- last_audit_date: Optional[date] = None
- audit_issues: int = 0
- documentation_complete: bool = True
+    # Operational Metric
+    incidents_last_90days: int = 0
+    avg_latency_ms: float = 0.0
+    uptime_percent: float = 99.9
+    maintenance_hours_monthly: float = 0.0
 
- # Technical Metric
- framework_version: str = ""
- framework_eol_date: Optional[date] = None
- security_vulnerabilities: int = 0
+    # Compliance Metric
+    last_audit_date: Optional[date] = None
+    audit_issues: int = 0
+    documentation_complete: bool = True
+
+    # Technical Metric
+    framework_version: str = ""
+    framework_eol_date: Optional[date] = None
+    security_vulnerabilities: int = 0
 
 @dataclass
 class RetirementAssessment:
- """Retire Assessment """
- model_id: str
- assessment_date: date
- assessor: str
+    """은퇴 평가 결과"""
+    model_id: str
+    assessment_date: date
+    assessor: str
 
- #
- triggered_by: List[RetirementTrigger] = field(default_factory=list)
+    # 활성화된 트리거
+    triggered_by: List[RetirementTrigger] = field(default_factory=list)
 
- #
- technical_score: float = 0.0 # 0-100, business_score: float = 0.0
- compliance_score: float = 0.0
- operational_score: float = 0.0
- overall_score: float = 0.0
+    # 영역별 점수 (0-100, 높을수록 건강)
+    technical_score: float = 0.0
+    business_score: float = 0.0
+    compliance_score: float = 0.0
+    operational_score: float = 0.0
+    overall_score: float = 0.0
 
- #
- recommended_decision: RetirementDecision = RetirementDecision.MONITOR
- urgency: RetirementUrgency = RetirementUrgency.SCHEDULED
- rationale: str = ""
+    # 의사결정
+    recommended_decision: RetirementDecision = RetirementDecision.MONITOR
+    urgency: RetirementUrgency = RetirementUrgency.SCHEDULED
+    rationale: str = ""
 
- # Impact
- affected_systems: List[str] = field(default_factory=list)
- affected_users: int = 0
+    # Impact
+    affected_systems: List[str] = field(default_factory=list)
+    affected_users: int = 0
 
 
 class ModelRetirementFramework:
- """Model Retirement Decision Framework"""
+    """Model Retirement Decision Framework"""
 
- # Setup
- THRESHOLDS = {
- 'accuracy_drop_critical': 0.15, # Critical: 15% drop from baseline
- 'accuracy_drop_warning': 0.10, # Warning: 10% drop
- 'drift_critical': 0.3, # Critical: Drift score >= 0.3
- 'drift_warning': 0.2,
- 'usage_drop_critical': 0.7, # Critical: 70% decrease in usage
- 'roi_minimum': 1.0, # Re-evaluate if ROI < 1.0
- 'incident_critical': 5, # Critical: >= 5 incidents in 90 days
- 'vulnerability_critical': 1, # Security Vulnerability 1 }
+    # 임계값 설정
+    THRESHOLDS = {
+        'accuracy_drop_critical': 0.15,  # Critical: 15% drop from baseline
+        'accuracy_drop_warning': 0.10,   # Warning: 10% drop
+        'drift_critical': 0.3,           # Critical: Drift score >= 0.3
+        'drift_warning': 0.2,
+        'usage_drop_critical': 0.7,      # Critical: 70% decrease in usage
+        'roi_minimum': 1.0,              # Re-evaluate if ROI < 1.0
+        'incident_critical': 5,          # Critical: >= 5 incidents in 90 days
+        'vulnerability_critical': 1,     # 보안 취약점 1건 이상
+    }
 
- def __init__(self):
- pass
+    def __init__(self):
+        pass
 
- def assess_retirement(
- self,
- metrics: ModelHealthMetrics,
- assessor: str,
- ) -> RetirementAssessment:
- """Retire Assessment """
+    def assess_retirement(
+        self,
+        metrics: ModelHealthMetrics,
+        assessor: str,
+    ) -> RetirementAssessment:
+        """은퇴 평가 수행"""
 
- assessment = RetirementAssessment(
- model_id=metrics.model_id,
- assessment_date=date.today(),
- assessor=assessor,
- )
+        assessment = RetirementAssessment(
+            model_id=metrics.model_id,
+            assessment_date=date.today(),
+            assessor=assessor,
+        )
 
- triggers = []
+        triggers = []
 
- # 1. Technical Assessment
- tech_score = 100
+        # 1. Technical Assessment
+        tech_score = 100
 
- # Performance Degradation
- if metrics.baseline_accuracy > 0:
- accuracy_drop = (metrics.baseline_accuracy - metrics.current_accuracy) / metrics.baseline_accuracy
- if accuracy_drop >= self.THRESHOLDS['accuracy_drop_critical']:
- triggers.append(RetirementTrigger.PERFORMANCE_DEGRADATION)
- tech_score -= 40
- elif accuracy_drop >= self.THRESHOLDS['accuracy_drop_warning']:
- tech_score -= 20
+        # Performance Degradation
+        if metrics.baseline_accuracy > 0:
+            accuracy_drop = (metrics.baseline_accuracy - metrics.current_accuracy) / metrics.baseline_accuracy
+            if accuracy_drop >= self.THRESHOLDS['accuracy_drop_critical']:
+                triggers.append(RetirementTrigger.PERFORMANCE_DEGRADATION)
+                tech_score -= 40
+            elif accuracy_drop >= self.THRESHOLDS['accuracy_drop_warning']:
+                tech_score -= 20
 
- # Check Drift
- if metrics.drift_score >= self.THRESHOLDS['drift_critical']:
- triggers.append(RetirementTrigger.PERFORMANCE_DEGRADATION)
- tech_score -= 30
- elif metrics.drift_score >= self.THRESHOLDS['drift_warning']:
- tech_score -= 15
+        # Check Drift
+        if metrics.drift_score >= self.THRESHOLDS['drift_critical']:
+            triggers.append(RetirementTrigger.PERFORMANCE_DEGRADATION)
+            tech_score -= 30
+        elif metrics.drift_score >= self.THRESHOLDS['drift_warning']:
+            tech_score -= 15
 
- # Check Framework EOL
- if metrics.framework_eol_date:
- days_to_eol = (metrics.framework_eol_date - date.today()).days
- if days_to_eol <= 0:
- triggers.append(RetirementTrigger.TECH_STACK_EOL)
- tech_score -= 30
- elif days_to_eol <= 90:
- tech_score -= 15
+        # Check Framework EOL
+        if metrics.framework_eol_date:
+            days_to_eol = (metrics.framework_eol_date - date.today()).days
+            if days_to_eol <= 0:
+                triggers.append(RetirementTrigger.TECH_STACK_EOL)
+                tech_score -= 30
+            elif days_to_eol <= 90:
+                tech_score -= 15
 
- # Security Vulnerability
- if metrics.security_vulnerabilities >= self.THRESHOLDS['vulnerability_critical']:
- triggers.append(RetirementTrigger.SECURITY_VULNERABILITY)
- tech_score -= 40
+        # Security Vulnerability
+        if metrics.security_vulnerabilities >= self.THRESHOLDS['vulnerability_critical']:
+            triggers.append(RetirementTrigger.SECURITY_VULNERABILITY)
+            tech_score -= 40
 
- assessment.technical_score = max(0, tech_score)
+        assessment.technical_score = max(0, tech_score)
 
- # 2. Business Assessment
- biz_score = 100
+        # 2. Business Assessment
+        biz_score = 100
 
- # Check ROI
- if metrics.estimated_monthly_cost > 0:
- roi = metrics.estimated_monthly_value / metrics.estimated_monthly_cost
- if roi < self.THRESHOLDS['roi_minimum']:
- triggers.append(RetirementTrigger.BUSINESS_VALUE_LOSS)
- biz_score -= 40
+        # Check ROI
+        if metrics.estimated_monthly_cost > 0:
+            roi = metrics.estimated_monthly_value / metrics.estimated_monthly_cost
+            if roi < self.THRESHOLDS['roi_minimum']:
+                triggers.append(RetirementTrigger.BUSINESS_VALUE_LOSS)
+                biz_score -= 40
 
- # Check Usage
- if metrics.usage_trend == "declining":
- biz_score -= 20
+        # Check Usage
+        if metrics.usage_trend == "declining":
+            biz_score -= 20
 
- assessment.business_score = max(0, biz_score)
+        assessment.business_score = max(0, biz_score)
 
- # 3. Compliance Assessment
- compliance_score = 100
+        # 3. Compliance Assessment
+        compliance_score = 100
 
- if metrics.audit_issues > 0:
- triggers.append(RetirementTrigger.COMPLIANCE_FAILURE)
- compliance_score -= metrics.audit_issues * 20
+        if metrics.audit_issues > 0:
+            triggers.append(RetirementTrigger.COMPLIANCE_FAILURE)
+            compliance_score -= metrics.audit_issues * 20
 
- if not metrics.documentation_complete:
- compliance_score -= 20
+        if not metrics.documentation_complete:
+            compliance_score -= 20
 
- assessment.compliance_score = max(0, compliance_score)
+        assessment.compliance_score = max(0, compliance_score)
 
- # 4. Operational Assessment
- ops_score = 100
+        # 4. Operational Assessment
+        ops_score = 100
 
- if metrics.incidents_last_90days >= self.THRESHOLDS['incident_critical']:
- ops_score -= 30
+        if metrics.incidents_last_90days >= self.THRESHOLDS['incident_critical']:
+            ops_score -= 30
 
- if metrics.uptime_percent < 99.0:
- ops_score -= 20
+        if metrics.uptime_percent < 99.0:
+            ops_score -= 20
 
- assessment.operational_score = max(0, ops_score)
+        assessment.operational_score = max(0, ops_score)
 
- # 5. Overall Score and Decision
- assessment.overall_score = (
- assessment.technical_score * 0.3 +
- assessment.business_score * 0.3 +
- assessment.compliance_score * 0.25 +
- assessment.operational_score * 0.15
- )
+        # 5. Overall Score and Decision
+        assessment.overall_score = (
+            assessment.technical_score * 0.3 +
+            assessment.business_score * 0.3 +
+            assessment.compliance_score * 0.25 +
+            assessment.operational_score * 0.15
+        )
 
- assessment.triggered_by = triggers
+        assessment.triggered_by = triggers
 
- # Logic
- assessment.recommended_decision, assessment.urgency = self._determine_decision(
- assessment, triggers
- )
+        # 의사결정 로직
+        assessment.recommended_decision, assessment.urgency = self._determine_decision(
+            assessment, triggers
+        )
 
- assessment.rationale = self._generate_rationale(assessment, triggers)
+        assessment.rationale = self._generate_rationale(assessment, triggers)
 
- return assessment
+        return assessment
 
- def _determine_decision(
- self,
- assessment: RetirementAssessment,
- triggers: List[RetirementTrigger],
- ) -> Tuple[RetirementDecision, RetirementUrgency]:
- """Retirement Decision """
+    def _determine_decision(
+        self,
+        assessment: RetirementAssessment,
+        triggers: List[RetirementTrigger],
+    ) -> Tuple[RetirementDecision, RetirementUrgency]:
+        """은퇴 의사결정 도출"""
 
- # Immediate Retirement
- immediate_triggers = [
- RetirementTrigger.SECURITY_VULNERABILITY,
- RetirementTrigger.COMPLIANCE_FAILURE,
- RetirementTrigger.ETHICAL_ISSUE,
- ]
+        # Immediate Retirement
+        immediate_triggers = [
+            RetirementTrigger.SECURITY_VULNERABILITY,
+            RetirementTrigger.COMPLIANCE_FAILURE,
+            RetirementTrigger.ETHICAL_ISSUE,
+        ]
 
- if any(t in triggers for t in immediate_triggers):
- return RetirementDecision.RETIRE, RetirementUrgency.IMMEDIATE
+        if any(t in triggers for t in immediate_triggers):
+            return RetirementDecision.RETIRE, RetirementUrgency.IMMEDIATE
 
- # Urgent Retirement
- if RetirementTrigger.TECH_STACK_EOL in triggers:
- return RetirementDecision.RETIRE, RetirementUrgency.URGENT
+        # Urgent Retirement
+        if RetirementTrigger.TECH_STACK_EOL in triggers:
+            return RetirementDecision.RETIRE, RetirementUrgency.URGENT
 
- # Score-based Decision
- if assessment.overall_score < 40:
- return RetirementDecision.RETIRE, RetirementUrgency.PLANNED
- elif assessment.overall_score < 60:
- return RetirementDecision.REMEDIATE, RetirementUrgency.PLANNED
- elif assessment.overall_score < 80:
- return RetirementDecision.MONITOR, RetirementUrgency.SCHEDULED
- else:
- return RetirementDecision.DEFER, RetirementUrgency.SCHEDULED
+        # Score-based Decision
+        if assessment.overall_score < 40:
+            return RetirementDecision.RETIRE, RetirementUrgency.PLANNED
+        elif assessment.overall_score < 60:
+            return RetirementDecision.REMEDIATE, RetirementUrgency.PLANNED
+        elif assessment.overall_score < 80:
+            return RetirementDecision.MONITOR, RetirementUrgency.SCHEDULED
+        else:
+            return RetirementDecision.DEFER, RetirementUrgency.SCHEDULED
 
- def _generate_rationale(
- self,
- assessment: RetirementAssessment,
- triggers: List[RetirementTrigger],
- ) -> str:
- """Generate Decision Rationale"""
+    def _generate_rationale(
+        self,
+        assessment: RetirementAssessment,
+        triggers: List[RetirementTrigger],
+    ) -> str:
+        """Generate Decision Rationale"""
 
- rationale_parts = []
+        rationale_parts = []
 
- rationale_parts.append(f"Overall Health Score: {assessment.overall_score:.1f}/100")
+        rationale_parts.append(f"Overall Health Score: {assessment.overall_score:.1f}/100")
 
- if triggers:
- trigger_names = [t.value for t in triggers]
- rationale_parts.append(f"Active Triggers: {', '.join(trigger_names)}")
+        if triggers:
+            trigger_names = [t.value for t in triggers]
+            rationale_parts.append(f"Active Triggers: {', '.join(trigger_names)}")
 
- # Weakest Area
- scores = {
- 'Technical': assessment.technical_score,
- 'Business': assessment.business_score,
- 'Compliance': assessment.compliance_score,
- 'Operational': assessment.operational_score,
- }
- weakest = min(scores, key=scores.get)
- rationale_parts.append(f"Weakest Area: {weakest} ({scores[weakest]:.1f} )")
+        # Weakest Area
+        scores = {
+            'Technical': assessment.technical_score,
+            'Business': assessment.business_score,
+            'Compliance': assessment.compliance_score,
+            'Operational': assessment.operational_score,
+        }
+        weakest = min(scores, key=scores.get)
+        rationale_parts.append(f"Weakest Area: {weakest} ({scores[weakest]:.1f}점)")
 
- return "; ".join(rationale_parts)
+        return "; ".join(rationale_parts)
 
- def generate_retirement_report(self, assessment: RetirementAssessment) -> str:
- """Retire Assessment Report Generation - ( Guide Retention)"""
- # ( : Code days Report Generation Logic)
- return "# Model Retire Assessment Report ( )"
+    def generate_retirement_report(self, assessment: RetirementAssessment) -> str:
+        """은퇴 평가 보고서 생성 (요약 버전)"""
+        # (지면 관계상 상세 서식 대신 핵심 요약만 생성)
+        return (
+            f"# 모델 은퇴 평가 보고서\n\n"
+            f"- 모델: {assessment.model_id}\n"
+            f"- 종합 점수: {assessment.overall_score:.1f}/100\n"
+            f"- 권고: {assessment.recommended_decision.value} ({assessment.urgency.value})\n"
+            f"- 근거: {assessment.rationale}\n"
+        )
 \end{lstlisting}
 
 
 \subsection{좀비 모델 탐지 자동화}
 \label{sec:12.1.4}
 
-좀비 모델(Zombie Model)은 공식적으로 Retire되지 않았으나 실질적으로 가치를 창출하지 못하는 모델을 의미한다. 2025년 기준 대규모 AI 도입 기업의 약 30\%가 소유자 불분명, 사용량 제로, 또는 성능 미달 상태의 좀비 모델을 10개 이상 운영 중인 것으로 추정된다\cite{sculley2015hidden}. 이러한 모델들은 다음과 같은 비용을 발생시킨다.
+좀비 모델(Zombie Model)은 공식적으로 은퇴되지 않았으나 실질적으로 가치를 창출하지 못하는 모델을 의미한다. 2025년 기준 대규모 AI 도입 기업의 약 30\%가 소유자 불분명, 사용량 제로, 또는 성능 미달 상태의 좀비 모델을 10개 이상 운영 중인 것으로 추정된다\cite{sculley2015hidden}. 이러한 모델들은 다음과 같은 비용을 발생시킨다.
 
 \begin{itemize}
  \item \textbf{인프라 비용}: GPU/CPU 자원 점유, 클라우드 인스턴스 유지 비용
@@ -720,13 +728,13 @@ class ZombieModelDetector:
 
 
 %----------------------------------------------------------
-\section{안전한 Retire 프로세스}
+\section{안전한 은퇴 프로세스}
 \label{sec:12.2}
 
-\subsection{Retire 프로세스 개요}
+\subsection{은퇴 프로세스 개요}
 \label{sec:12.2.1}
 
-Model Retire는 체계적인 프로세스를 따라야 한다. 성급한 Retire는 서비스 장애, 데이터 손실, 규제 위반을 초래할 수 있다.
+모델 은퇴는 체계적인 프로세스를 따라야 한다. 성급한 은퇴는 서비스 장애, 데이터 손실, 규제 위반을 초래할 수 있다.
 
 \begin{figure}[htbp]
 \centering
@@ -737,16 +745,16 @@ Model Retire는 체계적인 프로세스를 따라야 한다. 성급한 Retire�
 ]
 
 % 단계
-\node[phase, fill=blue!20] (assess) at (0, 0) {1. Retire\\평가};
-\node[phase, fill=blue!20] (approve) at (3, 0) {2. Approved\\획득};
-\node[phase, fill=green!20] (notify) at (6, 0) {3. 이해관계자\\Notification};
-\node[phase, fill=green!20] (migrate) at (9, 0) {4. 마이그레이션\\/Migration};
-\node[phase, fill=orange!20] (archive) at (12, 0) {5. Archiving};
+\node[phase, fill=blue!20] (assess) at (0, 0) {1. 은퇴\\평가};
+\node[phase, fill=blue!20] (approve) at (3, 0) {2. 승인\\획득};
+\node[phase, fill=green!20] (notify) at (6, 0) {3. 이해관계자\\통보};
+\node[phase, fill=green!20] (migrate) at (9, 0) {4. 마이그레이션\\/전환};
+\node[phase, fill=orange!20] (archive) at (12, 0) {5. 아카이빙};
 
-\node[phase, fill=orange!20] (shutdown) at (3, -2) {6. 서비스\\Shutdown};
-\node[phase, fill=red!20] (cleanup) at (6, -2) {7. Resource\\회수};
-\node[phase, fill=red!20] (document) at (9, -2) {8. 최종\\Documented};
-\node[phase, fill=gray!20] (close) at (12, -2) {9. Retire\\Completed};
+\node[phase, fill=orange!20] (shutdown) at (3, -2) {6. 서비스\\종료};
+\node[phase, fill=red!20] (cleanup) at (6, -2) {7. 자원\\회수};
+\node[phase, fill=red!20] (document) at (9, -2) {8. 최종\\문서화};
+\node[phase, fill=gray!20] (close) at (12, -2) {9. 은퇴\\완료};
 
 % 화살표
 \draw[arrow] (assess) -- (approve);
@@ -759,196 +767,212 @@ Model Retire는 체계적인 프로세스를 따라야 한다. 성급한 Retire�
 \draw[arrow] (document) -- (close);
 
 \end{tikzpicture}
-\caption{Model Retire 프로세스}
+\caption{모델 은퇴 프로세스}
 \label{fig:retirement_process}
 \end{figure}
 
 
 \begin{table}[htbp]
 \centering
-\caption{Retire 프로세스 단계별 상세}
+\caption{은퇴 프로세스 단계별 상세}
 \label{tab:retirement_process_details}
 \begin{tabularx}{\textwidth}{p{0.5cm}p{2cm}p{2.5cm}X}
 \toprule
 \textbf{} & \textbf{단계} & \textbf{담당} & \textbf{주요 활동 및 산출물} \\
 \midrule
 1 &
-Retire 평가 &
+은퇴 평가 &
 AI 거버넌스팀 &
-트리거 확인, 건강도 평가, 영향 분석 -> Retire 평가 Report \\
+트리거 확인, 건강도 평가, 영향 분석 -> 은퇴 평가 보고서 \\
 \midrule
 2 &
-Approved 획득 &
+승인 획득 &
 AI 위원회/CDO &
-평가 검토, Retirement Decision Approved -> Retire Approved서 \\
+평가 검토, 은퇴 결정 승인 -> 은퇴 승인서 \\
 \midrule
 3 &
-이해관계자 Notification &
+이해관계자 통보 &
 프로젝트 매니저 &
-사용 부서, Integration 시스템 담당자 Notification -> Notification 기록, 협의 결과 \\
+사용 부서, 연계 시스템 담당자 통보 -> 통보 기록, 협의 결과 \\
 \midrule
 4 &
-마이그레이션/Migration &
+마이그레이션/전환 &
 개발팀 &
-대체 시스템으로 트래픽 Migration, 데이터 마이그레이션 -> Migration Completed 보고 \\
+대체 시스템으로 트래픽 전환, 데이터 마이그레이션 -> 전환 완료 보고 \\
 \midrule
 5 &
-Archiving &
+아카이빙 &
 MLOps팀 &
-모델, 데이터, Archive Documentation\cite{zaharia2018accelerating} -> 아카이브\cite{huyen2022designing} 목록 \\
+모델, 데이터, 문서 아카이브\cite{zaharia2018accelerating} -> 아카이브\cite{huyen2022designing} 목록 \\
 \midrule
 6 &
-서비스 Shutdown &
+서비스 종료 &
 인프라팀 &
-API 비활성화, 엔드포인트 차단 -> Shutdown 확인 \\
+API 비활성화, 엔드포인트 차단 -> 종료 확인 \\
 \midrule
 7 &
-Resource 회수 &
+자원 회수 &
 인프라팀 &
-컴퓨팅 Resource, 스토리지 회수 -> Resource 회수 목록 \\
+컴퓨팅 자원, 스토리지 회수 -> 자원 회수 목록 \\
 \midrule
 8 &
-최종 Documented &
+최종 문서화 &
 AI 거버넌스팀 &
-Retire 경위, 학습 사항 Documented -> Retire Completed Report \\
+은퇴 경위, 학습 사항 문서화 -> 은퇴 완료 보고서 \\
 \midrule
 9 &
-Retire Completed &
+은퇴 완료 &
 AI 거버넌스팀 &
-레지스트리 상태 갱신, 종결 -> 상태: Retire됨 \\
+레지스트리 상태 갱신, 종결 -> 상태: 은퇴됨 \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
 
-\subsection{긴급도별 Retire 절차}
+\subsection{긴급도별 은퇴 절차}
 \label{sec:12.2.2}
 
-Retirement Urgency에 따라 절차의 속도와 범위가 달라진다. 특히 보안 Vulnerability Attack 성공 등 치명적 리스크 발생 시에는 이해관계자 사후 Notification를 허용하는 'Immediate Retirement' 트랙을 운영한다.
+은퇴 긴급도에 따라 절차의 속도와 범위가 달라진다. 특히 보안 취약점 공격 성공 등 치명적 리스크 발생 시에는 이해관계자 사후 통보를 허용하는 '즉시 은퇴(Immediate Retirement)' 트랙을 운영한다.
 
 \begin{table}[htbp]
 \centering
-\caption{긴급도별 Retire 절차}
+\caption{긴급도별 은퇴 절차}
 \label{tab:urgency_procedures}
 \begin{tabularx}{\textwidth}{p{2cm}p{2cm}X}
 \toprule
 \textbf{긴급도} & \textbf{목표 기간} & \textbf{절차 특이사항} \\
 \midrule
-Immediate Retirement &
+즉시 은퇴 &
 24시간 이내 &
- Security/컴플라이언스 긴급 Response\\
+ 보안/컴플라이언스 긴급 대응\\
 & & 즉시 API 차단 가능\\
-& & 사후 이해관계자 Notification 허용\\
-& & 최소 Archiving 후 Retire \\
+& & 사후 이해관계자 통보 허용\\
+& & 최소 아카이빙 후 은퇴 \\
 \midrule
-Urgent Retirement &
+긴급 은퇴 &
 1주 이내 &
- 단축 Approved 절차\\
-& & 주요 이해관계자만 사전 Notification\\
-& & 병행 작업 (Archiving + Migration)\\
+ 단축 승인 절차\\
+& & 주요 이해관계자만 사전 통보\\
+& & 병행 작업 (아카이빙 + 전환)\\
 \midrule
-Planned Retirement &
+계획 은퇴 &
 1-3개월 &
  표준 절차 컴플라이언스\\
-& & 충분한 Migration 기간\\
-& & 완전한 Archiving 및 Documented \\
+& & 충분한 전환 기간\\
+& & 완전한 아카이빙 및 문서화 \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
 
-\subsection{Retire 관리 System}
+\subsection{은퇴 관리 시스템}
 \label{sec:12.2.3}
 
-\begin{lstlisting}[language=Python, caption={Model Retirement Management System Implementation}, label={lst:retirement_management}]
+\begin{lstlisting}[language=Python, caption={모델 은퇴 관리 시스템 구현}, label={lst:retirement_management}]
 class RetirementPhase(Enum):
- INITIATED = "Initiated"; ASSESSMENT = "Assessment"; APPROVED = "Approved"
- NOTIFICATION = "Notification"; MIGRATION = "Migration"; ARCHIVING = "Archiving"
- SHUTDOWN = "Shutdown"; CLEANUP = "Cleanup"; DOCUMENTED = "Documented"
- COMPLETED = "Completed"
+    """은퇴 프로세스 단계"""
+    INITIATED = "Initiated"
+    ASSESSMENT = "Assessment"
+    APPROVED = "Approved"
+    NOTIFICATION = "Notification"
+    MIGRATION = "Migration"
+    ARCHIVING = "Archiving"
+    SHUTDOWN = "Shutdown"
+    CLEANUP = "Cleanup"
+    DOCUMENTED = "Documented"
+    COMPLETED = "Completed"
+
+@dataclass
+class RetirementTask:
+    """은퇴 단계별 과업"""
+    task_name: str
+    phase: RetirementPhase
+    completed: bool = False
 
 @dataclass
 class RetirementProject:
- project_id: str; model_id: str
- current_phase: RetirementPhase = RetirementPhase.INITIATED
- urgency: RetirementUrgency = RetirementUrgency.PLANNED
- tasks: List[RetirementTask] = field(default_factory=list)
- archive_location: str = ""
+    """모델 은퇴 프로젝트"""
+    project_id: str
+    model_id: str
+    current_phase: RetirementPhase = RetirementPhase.INITIATED
+    urgency: RetirementUrgency = RetirementUrgency.PLANNED
+    tasks: List[RetirementTask] = field(default_factory=list)
+    archive_location: str = ""
 
 class ModelRetirementManager:
- """Model Retire Workflow Management """
- PHASE_TASKS = {
- RetirementPhase.ARCHIVING: ["Archive Model Artifacts", "Archive Training Data References", "Archive Documentation"],
- RetirementPhase.SHUTDOWN: ["Deactivate API Endpoints", "Disable Monitoring Alerts"]
- }
+    """모델 은퇴 워크플로 관리자 (요약 구현)"""
+    PHASE_TASKS = {
+        RetirementPhase.ARCHIVING: ["Archive Model Artifacts", "Archive Training Data References", "Archive Documentation"],
+        RetirementPhase.SHUTDOWN: ["Deactivate API Endpoints", "Disable Monitoring Alerts"],
+    }
 
- def advance_phase(self, project_id: str) -> RetirementProject:
- # Transition to next phase after checking task completion
- pass
+    def advance_phase(self, project_id: str) -> RetirementProject:
+        # 현 단계 과업 완료 여부를 점검한 뒤 다음 단계로 전환
+        pass
 \end{lstlisting}
 
 
 %----------------------------------------------------------
-\section{Archiving 전략}
+\section{아카이빙 전략}
 \label{sec:12.3}
 
-\subsection{아카이브 대상 및 Scope}
+\subsection{아카이브 대상 및 범위}
 \label{sec:12.3.1}
 
 \begin{table}[htbp]
 \centering
-\caption{아카이브 대상 분류 및 Retention Period}
+\caption{아카이브 대상 분류 및 보존 기간}
 \label{tab:archive_scope}
 \small
 \begin{tabularx}{\textwidth}{p{2cm}p{2.5cm}X p{2.5cm}}
 \toprule
-\textbf{카테고리} & \textbf{Artifact} & \textbf{보존 근거} & \textbf{Retention Period} \\
+\textbf{카테고리} & \textbf{아티팩트} & \textbf{보존 근거} & \textbf{보존 기간} \\
 \midrule
-\multirow{2}{*}{\textbf{Model}} &
-Model Weights/코드 &
-재현성, 감사 Response &
-5years/Permanent \\
+\multirow{2}{*}{\textbf{모델}} &
+모델 가중치/코드 &
+재현성, 감사 대응 &
+5년/영구 \\
 \cmidrule{2-4}
 & 하이퍼파라미터 &
 지식 보존 &
-5years \\
+5년 \\
 \midrule
-\multirow{2}{*}{\textbf{Data}} &
+\multirow{2}{*}{\textbf{데이터}} &
 데이터 참조/피처 &
 리니지 추적 (9장 연계) &
-5years \\
+5년 \\
 \cmidrule{2-4}
 & 평가 데이터셋 &
 벤치마크 비교 &
-3years \\
+3년 \\
 \midrule
 \multirow{2}{*}{\textbf{문서}} &
 Model Card/평가서 &
 규제 준수 (EU AI Act) &
-5years \\
+5년 \\
 \cmidrule{2-4}
-& Approved 기록 &
+& 승인 기록 &
 감사 증빙 &
-5years \\
+5년 \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\subsection{클라우드 vs 온프레미스 Archiving 전략}
+\subsection{클라우드 vs 온프레미스 아카이빙 전략}
 \label{sec:12.3.1b}
 
 아카이브 인프라의 선택은 비용, 규제 요건, 접근 빈도에 따라 결정된다. 2025년 현재 대부분의 기업은 하이브리드 전략을 채택하며, 핵심은 \textbf{계층형 스토리지(Tiered Storage)} 아키텍처의 설계이다.
 
 \begin{table}[htbp]
 \centering
-\caption{클라우드 vs 온프레미스 Archiving 비교}
+\caption{클라우드 vs 온프레미스 아카이빙 비교}
 \label{tab:cloud_vs_onprem_archive}
 \begin{tabularx}{\textwidth}{p{2.5cm}XX}
 \toprule
-\textbf{항목} & \textbf{클라우드 Archiving} & \textbf{온프레미스 Archiving} \\
+\textbf{항목} & \textbf{클라우드 아카이빙} & \textbf{온프레미스 아카이빙} \\
 \midrule
 \textbf{비용 구조} &
-종량제(Pay-as-you-go); 초기 투자 최소화; 장기 보관 시 Glacier/Archive Tier 활용 &
+종량제(Pay-as-you-go); 초기 투자 최소화; 장기 보관 시 Glacier/Archive 계층 활용 &
 초기 하드웨어 투자 필요; 장기적으로 대용량 시 유리; 전력 및 유지보수 비용 발생 \\
 \midrule
 \textbf{확장성} &
@@ -960,7 +984,7 @@ Model Card/평가서 &
 데이터 주권 확보 용이; 물리적 접근 통제; 규제 기관 현장 감사 대응 유리 \\
 \midrule
 \textbf{접근 속도} &
-Hot: 즉시 / Warm: 수 분 / Cold: 수 시간; Archive Tier: 12--48시간 &
+Hot: 즉시 / Warm: 수 분 / Cold: 수 시간; Archive 계층: 12--48시간 &
 Hot: 즉시 / Cold: 테이프 복원 시 수 시간; 물리적 위치에 따라 편차 \\
 \midrule
 \textbf{보안} &
@@ -983,9 +1007,9 @@ AI 모델 아카이브를 위한 계층형 스토리지는 접근 빈도와 규�
  tier/.style={rectangle, draw, rounded corners, minimum width=10cm, minimum height=1.2cm, align=center, font=\small},
 ]
 
-\node[tier, fill=red!20] (hot) at (0, 3) {\textbf{Hot Tier} (NVMe/SSD) -- 최근 Retire된 모델 (0--90일)\\즉시 접근, 감사 대응, 롤백 대비};
-\node[tier, fill=yellow!20] (warm) at (0, 1.2) {\textbf{Warm Tier} (S3 Standard/Azure Blob Hot) -- 중기 보존 (90일--2년)\\분 단위 접근, 벤치마크 비교, 지식 참조};
-\node[tier, fill=blue!15] (cold) at (0, -0.6) {\textbf{Cold Tier} (S3 Glacier/Azure Archive) -- 장기 보존 (2년--10년)\\시간 단위 접근, 규제 준수 목적, 최소 비용};
+\node[tier, fill=red!20] (hot) at (0, 3) {\textbf{Hot 계층} (NVMe/SSD) -- 최근 은퇴된 모델 (0--90일)\\즉시 접근, 감사 대응, 롤백 대비};
+\node[tier, fill=yellow!20] (warm) at (0, 1.2) {\textbf{Warm 계층} (S3 Standard/Azure Blob Hot) -- 중기 보존 (90일--2년)\\분 단위 접근, 벤치마크 비교, 지식 참조};
+\node[tier, fill=blue!15] (cold) at (0, -0.6) {\textbf{Cold 계층} (S3 Glacier/Azure Archive) -- 장기 보존 (2년--10년)\\시간 단위 접근, 규제 준수 목적, 최소 비용};
 
 \draw[->, thick, dashed] (hot.south) -- node[right, font=\scriptsize] {90일 경과 시 자동 전환} (warm.north);
 \draw[->, thick, dashed] (warm.south) -- node[right, font=\scriptsize] {2년 경과 시 자동 전환} (cold.north);
@@ -996,20 +1020,20 @@ AI 모델 아카이브를 위한 계층형 스토리지는 접근 빈도와 규�
 \end{figure}
 
 \paragraph{비용 최적화 효과}
-계층형 스토리지를 적용하면 모든 아카이브를 Hot Tier에 유지하는 대비 \textbf{60--80\%의 스토리지 비용 절감}이 가능하다. 예를 들어 AWS S3 기준, Standard($\sim$\$0.023/GB/월) 대비 Glacier Deep Archive($\sim$\$0.00099/GB/월)는 약 96\%의 비용 차이가 있다. 다만 Cold Tier에서의 복원(Retrieval)에는 추가 비용과 12--48시간의 지연이 발생하므로, 감사 대응이 필요한 아티팩트는 최소 Warm Tier에 유지해야 한다.
+계층형 스토리지를 적용하면 모든 아카이브를 Hot 계층에 유지하는 대비 \textbf{60--80\%의 스토리지 비용 절감}이 가능하다. 예를 들어 AWS S3 기준, Standard($\sim$\$0.023/GB/월) 대비 Glacier Deep Archive($\sim$\$0.00099/GB/월)는 약 96\%의 비용 차이가 있다. 다만 Cold 계층에서의 복원(Retrieval)에는 추가 비용과 12--48시간의 지연이 발생하므로, 감사 대응이 필요한 아티팩트는 최소 Warm 계층에 유지해야 한다.
 
-\subsection{컴플라이언스 기반 Retention 정책}
+\subsection{컴플라이언스 기반 보존 정책}
 \label{sec:12.3.1c}
 
-EU AI Act 제18조(Documentation Keeping)는 고위험 AI 시스템의 기술 문서, 품질 관리 체계 기록, 적합성 선언서를 \textbf{시장 출시 또는 서비스 개시 후 10년간 보존}할 것을 의무화한다\cite{eu2024aiact}. 이는 모델 Retire 이후에도 상당 기간 문서와 아티팩트를 유지해야 함을 의미한다.
+EU AI Act 제18조(Documentation Keeping)는 고위험 AI 시스템의 기술 문서, 품질 관리 체계 기록, 적합성 선언서를 \textbf{시장 출시 또는 서비스 개시 후 10년간 보존}할 것을 의무화한다\cite{eu2024aiact}. 이는 모델 은퇴 이후에도 상당 기간 문서와 아티팩트를 유지해야 함을 의미한다.
 
 \begin{table}[htbp]
 \centering
-\caption{규제별 Retention 요구사항 비교}
+\caption{규제별 보존 요구사항 비교}
 \label{tab:retention_by_regulation}
 \begin{tabularx}{\textwidth}{p{3cm}p{2.5cm}p{2.5cm}X}
 \toprule
-\textbf{규제/표준} & \textbf{대상} & \textbf{Retention Period} & \textbf{보존 범위} \\
+\textbf{규제/표준} & \textbf{대상} & \textbf{보존 기간} & \textbf{보존 범위} \\
 \midrule
 EU AI Act (제18조) &
 고위험 AI 시스템 &
@@ -1044,12 +1068,12 @@ AI 정책, 리스크 평가, 성과 평가 기록 \\
 \end{tabularx}
 \end{table}
 
-\paragraph{Retention 정책 설계 원칙}
-조직의 Retention 정책을 설계할 때 다음 원칙을 적용한다.
+\paragraph{보존 정책 설계 원칙}
+조직의 보존 정책을 설계할 때 다음 원칙을 적용한다.
 
 \begin{enumerate}
- \item \textbf{최장 의무 기준 적용}: 복수 규제가 적용되는 경우 가장 긴 Retention Period를 기준으로 한다. 예를 들어 EU AI Act 고위험 시스템이면서 의료기기인 경우, 의료기기 규제의 15년+ 기준을 적용한다.
- \item \textbf{자동 만료 및 삭제}: Retention Period 경과 후 자동 삭제 파이프라인을 구축하여 불필요한 데이터 보유에 따른 리스크를 최소화한다. 특히 GDPR의 데이터 최소화 원칙과의 균형이 중요하다.
+ \item \textbf{최장 의무 기준 적용}: 복수 규제가 적용되는 경우 가장 긴 보존 기간를 기준으로 한다. 예를 들어 EU AI Act 고위험 시스템이면서 의료기기인 경우, 의료기기 규제의 15년+ 기준을 적용한다.
+ \item \textbf{자동 만료 및 삭제}: 보존 기간 경과 후 자동 삭제 파이프라인을 구축하여 불필요한 데이터 보유에 따른 리스크를 최소화한다. 특히 GDPR의 데이터 최소화 원칙과의 균형이 중요하다.
  \item \textbf{법적 보존(Legal Hold) 메커니즘}: 소송, 규제 조사 등 예외 상황에서 자동 삭제를 중단하는 Legal Hold 기능을 구현한다.
  \item \textbf{보존 증명(Chain of Custody)}: 아카이브된 아티팩트의 무결성을 증명할 수 있도록 해시값, 타임스탬프, 접근 로그를 유지한다.
 \end{enumerate}
@@ -1057,7 +1081,7 @@ AI 정책, 리스크 평가, 성과 평가 기록 \\
 \subsection{기계 망각(Machine Unlearning)과 보존 정책}
 \label{sec:12.3.2}
 
-Privacy 규정이 강화됨에 따라 Archiving 정책에는 'Data 삭제 요청'에 대한 Response 방안이 포함되어야 한다. 특정 데이터 주체의 삭제 요청 시, 모델 아카이브 내 가중치에서 해당 정보를 제거하는 \textbf{머신 언러닝(Machine Unlearning)} \cite{cao2015towards} Technical을 적용하거나, 해당 버전의 아카이브를 Retire하는 정책을 수립한다.
+프라이버시 규정이 강화됨에 따라 아카이빙 정책에는 '데이터 삭제 요청'에 대한 대응 방안이 포함되어야 한다. 특정 데이터 주체의 삭제 요청 시, 모델 아카이브 내 가중치에서 해당 정보를 제거하는 \textbf{머신 언러닝(Machine Unlearning)} \cite{cao2015towards} 기술을 적용하거나, 해당 버전의 아카이브를 폐기하는 정책을 수립한다.
 
 \paragraph{SISA 프레임워크 개요}
 SISA(Sharded, Isolated, Sliced, Aggregated)\cite{bourtoule2021unlearning}는 머신 언러닝을 위한 대표적 프레임워크로, 학습 데이터를 사전에 분할(Shard)하고 각 샤드 내에서 점진적으로 슬라이스(Slice)를 추가하며 학습한다. 특정 데이터 포인트의 삭제 요청 시 해당 포인트가 속한 샤드의 구성 모델만 재학습하면 되므로, 전체 모델 재학습 대비 \textbf{계산 비용을 95\% 이상 절감}할 수 있다.
@@ -1401,26 +1425,26 @@ class SISATrainer:
 
 
 %----------------------------------------------------------
-\section{모델 Retire와 생성형 AI}
+\section{모델 은퇴와 생성형 AI}
 \label{sec:12.3b}
 
-2023년 이후 대규모 언어 모델(LLM) 기반 시스템의 엔터프라이즈 도입이 급증하면서, 기존 전통적 ML 모델과는 본질적으로 다른 Retire 과제가 등장하였다. LLM 파인튜닝 모델, RAG(Retrieval-Augmented Generation) 시스템, 프롬프트\cite{openai2023gpt4} 템플릿 등 생성형 AI 고유의 아티팩트에 대한 체계적인 Retire 전략이 필요하다.
+2023년 이후 대규모 언어 모델(LLM) 기반 시스템의 엔터프라이즈 도입이 급증하면서, 기존 전통적 ML 모델과는 본질적으로 다른 은퇴 과제가 등장하였다. LLM 파인튜닝 모델, RAG(Retrieval-Augmented Generation) 시스템, 프롬프트\cite{openai2023gpt4} 템플릿 등 생성형 AI 고유의 아티팩트에 대한 체계적인 은퇴 전략이 필요하다.
 
-\subsection{LLM 파인튜닝 모델 Retire}
+\subsection{LLM 파인튜닝 모델 은퇴}
 \label{sec:12.3b.1}
 
-LLM 파인튜닝 모델의 Retire는 다음과 같은 고유한 복잡성을 가진다.
+LLM 파인튜닝 모델의 은퇴는 다음과 같은 고유한 복잡성을 가진다.
 
 \begin{itemize}
- \item \textbf{기반 모델 의존성}: 파인튜닝 모델은 기반 모델(Base Model)에 종속된다. 기반 모델 제공사(OpenAI, Anthropic, Google 등)가 해당 버전을 Deprecate하면 파인튜닝 모델도 강제 Retire된다. Azure AI Foundry, OpenAI API 등은 공식 Deprecation 일정을 사전 공지하며, 통상 6개월의 Migration 기간을 제공한다.
+ \item \textbf{기반 모델 의존성}: 파인튜닝 모델은 기반 모델(Base Model)에 종속된다. 기반 모델 제공사(OpenAI, Anthropic, Google 등)가 해당 버전을 Deprecate하면 파인튜닝 모델도 강제 은퇴된다. Azure AI Foundry, OpenAI API 등은 공식 Deprecation 일정을 사전 공지하며, 통상 6개월의 전환 기간을 제공한다.
  \item \textbf{어댑터 가중치 관리}: LoRA, QLoRA 등 파라미터 효율적 파인튜닝(PEFT) 방식으로 학습된 어댑터 가중치는 기반 모델 버전에 긴밀하게 결합된다. 기반 모델 버전이 변경되면 어댑터의 호환성이 보장되지 않으므로, 아카이브 시 기반 모델 버전 정보를 반드시 함께 기록해야 한다.
- \item \textbf{학습 데이터 규모와 비용}: LLM 파인튜닝에 사용된 데이터셋은 수만에서 수십만 건에 달할 수 있으며, 이 데이터의 큐레이션 비용이 상당하다. Retire 시 학습 데이터와 데이터 파이프라인을 함께 아카이브하여 향후 재활용 가능성을 보존한다.
+ \item \textbf{학습 데이터 규모와 비용}: LLM 파인튜닝에 사용된 데이터셋은 수만에서 수십만 건에 달할 수 있으며, 이 데이터의 큐레이션 비용이 상당하다. 은퇴 시 학습 데이터와 데이터 파이프라인을 함께 아카이브하여 향후 재활용 가능성을 보존한다.
  \item \textbf{평가 벤치마크}: 파인튜닝 모델의 성능을 측정한 도메인별 평가 데이터셋과 벤치마크 결과를 아카이브하여, 후속 모델의 성능 비교 기준선으로 활용한다.
 \end{itemize}
 
 \begin{table}[htbp]
 \centering
-\caption{LLM 파인튜닝 모델 Retire 시 아카이브 항목}
+\caption{LLM 파인튜닝 모델 은퇴 시 아카이브 항목}
 \label{tab:llm_finetune_archive}
 \begin{tabularx}{\textwidth}{p{3cm}p{3.5cm}X}
 \toprule
@@ -1453,10 +1477,10 @@ Red teaming 결과, 편향 테스트, 유해성 평가 &
 \end{tabularx}
 \end{table}
 
-\subsection{RAG 시스템 구성요소 Retire}
+\subsection{RAG 시스템 구성요소 은퇴}
 \label{sec:12.3b.2}
 
-RAG 시스템은 LLM, 벡터 데이터베이스, 임베딩 모델, 문서 파이프라인 등 다수의 구성요소가 결합된 복합 시스템이다. 한 구성요소의 Retire가 전체 시스템에 연쇄적 영향을 미칠 수 있으므로, 구성요소 간 의존성을 파악한 후 Retire 순서를 결정해야 한다.
+RAG 시스템은 LLM, 벡터 데이터베이스, 임베딩 모델, 문서 파이프라인 등 다수의 구성요소가 결합된 복합 시스템이다. 한 구성요소의 은퇴가 전체 시스템에 연쇄적 영향을 미칠 수 있으므로, 구성요소 간 의존성을 파악한 후 은퇴 순서를 결정해야 한다.
 
 \begin{figure}[htbp]
 \centering
@@ -1485,42 +1509,42 @@ RAG 시스템은 LLM, 벡터 데이터베이스, 임베딩 모델, 문서 파이
 \label{fig:rag_dependency}
 \end{figure}
 
-\paragraph{구성요소별 Retire 고려사항}
+\paragraph{구성요소별 은퇴 고려사항}
 
 \begin{itemize}
- \item \textbf{벡터 데이터베이스}: 임베딩 모델이 변경되면 기존 벡터 인덱스는 무용화된다. 임베딩 모델 Retire 시 벡터 DB의 전체 재인덱싱(Re-indexing) 또는 동시 Retire를 계획한다.
- \item \textbf{임베딩 모델}: 동일 임베딩 모델을 여러 RAG 시스템이 공유하는 경우, Retire 영향 범위가 확대된다. 제9장의 리니지 시스템을 활용하여 다운스트림 소비자를 사전 파악한다.
- \item \textbf{문서 소스}: Knowledge Base의 폐기는 해당 문서에 대한 RAG 응답 품질에 직접적 영향을 미친다. 문서 소스 Retire 전 대체 소스 확보 또는 시스템 동시 Retire를 결정한다.
+ \item \textbf{벡터 데이터베이스}: 임베딩 모델이 변경되면 기존 벡터 인덱스는 무용화된다. 임베딩 모델 은퇴 시 벡터 DB의 전체 재인덱싱(Re-indexing) 또는 동시 은퇴를 계획한다.
+ \item \textbf{임베딩 모델}: 동일 임베딩 모델을 여러 RAG 시스템이 공유하는 경우, 은퇴 영향 범위가 확대된다. 제9장의 리니지 시스템을 활용하여 다운스트림 소비자를 사전 파악한다.
+ \item \textbf{문서 소스}: Knowledge Base의 폐기는 해당 문서에 대한 RAG 응답 품질에 직접적 영향을 미친다. 문서 소스 은퇴 전 대체 소스 확보 또는 시스템 동시 은퇴를 결정한다.
  \item \textbf{프롬프트 템플릿}: 프롬프트의 변경/폐기가 LLM 출력 품질에 미치는 영향을 사전 평가한다. 특히 Few-shot 예제가 포함된 프롬프트는 도메인 지식의 손실을 의미할 수 있다.
 \end{itemize}
 
-\subsection{프롬프트 템플릿 버저닝과 Archiving}
+\subsection{프롬프트 템플릿 버저닝과 아카이빙}
 \label{sec:12.3b.3}
 
 생성형 AI 시대에서 프롬프트는 모델의 행동을 결정하는 핵심 아티팩트이며, 소프트웨어 코드와 동등한 수준의 버전 관리가 필요하다.
 
 \begin{table}[htbp]
 \centering
-\caption{프롬프트 템플릿 Archiving 기준}
+\caption{프롬프트 템플릿 아카이빙 기준}
 \label{tab:prompt_archiving}
 \begin{tabularx}{\textwidth}{p{3cm}p{2.5cm}X}
 \toprule
-\textbf{아티팩트} & \textbf{Retention Period} & \textbf{보존 사유 및 방법} \\
+\textbf{아티팩트} & \textbf{보존 기간} & \textbf{보존 사유 및 방법} \\
 \midrule
 시스템 프롬프트 &
-모델 Retire + 5년 &
+모델 은퇴 + 5년 &
 모델 행동 재현, 감사 대응; Git 기반 버전 관리 \\
 \midrule
 Few-shot 예제 &
-모델 Retire + 3년 &
+모델 은퇴 + 3년 &
 도메인 지식 보존; 데이터 카탈로그 연계 \\
 \midrule
 프롬프트 평가 결과 &
-모델 Retire + 3년 &
+모델 은퇴 + 3년 &
 품질 비교 기준; 벤치마크 DB 저장 \\
 \midrule
 가드레일 규칙 &
-Permanent &
+영구 &
 안전성 정책 이력; 정책 관리 시스템 연계 \\
 \midrule
 A/B 테스트 결과 &
@@ -1531,13 +1555,13 @@ A/B 테스트 결과 &
 \end{table}
 
 \paragraph{프롬프트 거버넌스 원칙}
-프롬프트 템플릿의 Retire와 Archiving에 다음 원칙을 적용한다.
+프롬프트 템플릿의 은퇴와 아카이빙에 다음 원칙을 적용한다.
 
 \begin{enumerate}
  \item \textbf{코드로서의 프롬프트(Prompt-as-Code)}: 모든 프롬프트를 Git 리포지토리에서 관리하며, 변경 이력, 리뷰 기록, 승인 내역을 추적한다.
- \item \textbf{프롬프트-모델 결합 기록}: 특정 프롬프트가 어떤 모델 버전과 함께 사용되었는지를 메타데이터로 기록한다. 모델이 Retire되더라도 프롬프트 아카이브를 통해 당시의 시스템 행동을 이해할 수 있어야 한다.
+ \item \textbf{프롬프트-모델 결합 기록}: 특정 프롬프트가 어떤 모델 버전과 함께 사용되었는지를 메타데이터로 기록한다. 모델이 은퇴되더라도 프롬프트 아카이브를 통해 당시의 시스템 행동을 이해할 수 있어야 한다.
  \item \textbf{민감 정보 스크러빙}: 프롬프트 내 개인정보, 비밀 정보(API 키 등)가 포함되지 않았는지 아카이브 전 자동 점검한다.
- \item \textbf{크로스 모델 재사용성 평가}: Retire되는 모델의 프롬프트 자산 중 후속 모델에서 재사용 가능한 항목을 식별하여 프롬프트 라이브러리로 이관한다.
+ \item \textbf{크로스 모델 재사용성 평가}: 은퇴되는 모델의 프롬프트 자산 중 후속 모델에서 재사용 가능한 항목을 식별하여 프롬프트 라이브러리로 이관한다.
 \end{enumerate}
 
 
@@ -1545,41 +1569,53 @@ A/B 테스트 결과 &
 \section{지식 보존과 이전}
 \label{sec:12.4}
 
-\subsection{Retire Retrospective(Retrospective)}
+\subsection{은퇴 회고(Retrospective)}
 \label{sec:12.4.2}
 
-Model Retire는 단순히 시스템을 끄는 행위가 아니라 하나의 실험적 결말이다. 왜 실패했는지, 어떤 시도가 무의미했는지를 기록하여 조직의 자산으로 만든다.
+모델 은퇴는 단순히 시스템을 끄는 행위가 아니라 하나의 실험적 결말이다. 왜 실패했는지, 어떤 시도가 무의미했는지를 기록하여 조직의 자산으로 만든다.
 
-\begin{lstlisting}[language=Python, caption={Retirement Retrospective and Lessons Learned Management System}, label={lst:retirement_retrospective}]
+\begin{lstlisting}[language=Python, caption={은퇴 회고 및 교훈 관리 시스템}, label={lst:retirement_retrospective}]
 class LessonCategory(Enum):
- DATA = "Data"; MODELING = "Modeling"; GOVERNANCE = "Governance"
+    """교훈 분류"""
+    DATA = "Data"
+    MODELING = "Modeling"
+    GOVERNANCE = "Governance"
 
 @dataclass
 class LessonLearned:
- lesson_id: str; category: LessonCategory; title: str
- description: str; context: str; recommendation: str
+    """은퇴 회고에서 도출된 교훈"""
+    lesson_id: str
+    category: LessonCategory
+    title: str
+    description: str
+    context: str
+    recommendation: str
 
 class RetirementRetrospectiveManager:
- """Manager of turning mistakes into knowledge"""
- def add_lesson(self, retro_id: str, lesson: LessonLearned):
- # Register lessons in Knowledge Base (KB) for future retrieval
- pass
+    """실패를 지식으로 전환하는 회고 관리자 (요약 구현)"""
+
+    def __init__(self):
+        self.knowledge_base: Dict[str, List[LessonLearned]] = {}
+
+    def add_lesson(self, retro_id: str, lesson: LessonLearned):
+        # 교훈을 지식 베이스(KB)에 등록해 향후 프로젝트에서 검색 가능하게 함
+        self.knowledge_base.setdefault(retro_id, []).append(lesson)
 \end{lstlisting}
 
-\subsection{Technical 부채 관리와 Retire의 연계}
+\subsection{기술 부채 관리와 은퇴의 연계}
 \label{sec:12.4.3}
 
-ML 시스템의 Technical 부채(Technical Debt)는 Sculley et al.\cite{sculley2015hidden}이 지적한 것처럼 전통적 소프트웨어보다 더욱 빠르게 누적된다. 모델 Retire는 이러한 Technical 부채를 체계적으로 청산하는 핵심 메커니즘이다.
+ML 시스템의 기술 부채(Technical Debt)는 Sculley et al.\cite{sculley2015hidden}이 지적한 것처럼 전통적 소프트웨어보다 더욱 빠르게 누적된다. 모델 은퇴는 이러한 기술 부채를 체계적으로 청산하는 핵심 메커니즘이다.
 
-\paragraph{AI Technical 부채의 유형}
+\paragraph{AI 기술 부채의 유형}
 
 \begin{table}[htbp]
 \centering
-\caption{AI Technical 부채 유형과 Retire를 통한 해소}
+\caption{AI 기술 부채 유형과 은퇴를 통한 해소}
 \label{tab:tech_debt_types}
 \begin{tabularx}{\textwidth}{p{2.5cm}p{4cm}X}
 \toprule
-\textbf{부채 유형} & \textbf{설명} & \textbf{Retire 시 해소 방안} \\
+\textbf{부채 유형} & \textbf{설명} & \textbf{은퇴 시 해소 방안} \\
 \midrule
 데이터 의존성 부채 &
 불안정한 데이터 소스에 대한 암묵적 의존; 미사용 피처의 누적 &
@@ -1599,19 +1635,19 @@ ML 시스템의 Technical 부채(Technical Debt)는 Sculley et al.\cite{sculley2
 \midrule
 코드 부채 &
 실험용 코드의 프로덕션 잔류; 글루 코드(Glue Code) 과다 &
-레거시 코드 제거; Integration 포인트 정리 \\
+레거시 코드 제거; 통합 포인트 정리 \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\paragraph{Retire를 통한 부채 청산 프로세스}
-모델 Retire 시 다음 절차를 통해 Technical 부채를 체계적으로 청산한다.
+\paragraph{은퇴를 통한 부채 청산 프로세스}
+모델 은퇴 시 다음 절차를 통해 기술 부채를 체계적으로 청산한다.
 
 \begin{enumerate}
- \item \textbf{의존성 맵 작성}: Retire 대상 모델이 참조하는 데이터 소스, 피처, 외부 서비스를 모두 식별한다.
+ \item \textbf{의존성 맵 작성}: 은퇴 대상 모델이 참조하는 데이터 소스, 피처, 외부 서비스를 모두 식별한다.
  \item \textbf{공유 리소스 분석}: 해당 모델만 사용하는 리소스(전용)와 다른 모델과 공유하는 리소스를 구분한다.
- \item \textbf{전용 리소스 회수}: Retire 모델 전용의 데이터 파이프라인, 피처 변환 코드, 모니터링 설정을 제거한다.
- \item \textbf{공유 리소스 재평가}: 공유 리소스의 경우, Retire 후 남은 소비자가 실제로 해당 리소스를 사용하는지 검증한다.
+ \item \textbf{전용 리소스 회수}: 은퇴 모델 전용의 데이터 파이프라인, 피처 변환 코드, 모니터링 설정을 제거한다.
+ \item \textbf{공유 리소스 재평가}: 공유 리소스의 경우, 은퇴 후 남은 소비자가 실제로 해당 리소스를 사용하는지 검증한다.
  \item \textbf{부채 청산 기록}: 제거된 코드, 파이프라인, 설정의 목록과 절감된 복잡도를 기록한다.
 \end{enumerate}
 
@@ -1620,23 +1656,30 @@ ML 시스템의 Technical 부채(Technical Debt)는 Sculley et al.\cite{sculley2
 \section{사후 영향 분석 (제9장 데이터 계보 연계)}
 \label{sec:12.5}
 
-\subsection{계보-based Impact Analysis}
+\subsection{계보 기반 영향 분석}
 \label{sec:12.5.1}
 
 제9장에서 구축한 통합 리니지 시스템(통합된 계보 시스템, 9.3절 참조)을 활용하여 모델 폐기가 다운스트림 시스템에 미치는 영향을 분석한다. 특히 데이터 패브릭의 메타데이터를 활용하여, 원천 데이터의 보존 기한 만료 시 이를 학습한 모델에 '자동 폐기 알림'을 보내는 체계를 권고한다. 이는 9장에서 설명한 통합 가시성을 실제 운영 효율화(ROI)로 연결하는 핵심 사례이다.
 
-\begin{lstlisting}[language=Python, caption={Lineage-based Retirement Impact Analyzer}, label={lst:retirement_impact_analysis}]
+\begin{lstlisting}[language=Python, caption={리니지 기반 은퇴 영향 분석기}, label={lst:retirement_impact_analysis}]
 class DependencyType(Enum):
- DIRECT_CONSUMER = "Direct Consumer"; ENSEMBLE_MEMBER = "Ensemble Member"
- FALLBACK_MODEL = "Fallback Model"
+    """의존성 유형"""
+    DIRECT_CONSUMER = "Direct Consumer"
+    ENSEMBLE_MEMBER = "Ensemble Member"
+    FALLBACK_MODEL = "Fallback Model"
 
 class RetirementImpactAnalyzer:
- """Cascade failure analysis via lineage graph"""
- def analyze_impact(self, model_id: str, lineage_manager):
- # Call IntegratedLineageManager from Ch 9 for downstream tracking
- downstream = lineage_manager.get_downstream(model_id)
- # Impact Retire (Blocker) Setup
- pass
+    """리니지 그래프 기반 연쇄 영향(Cascade) 분석기 (요약 구현)"""
+
+    def analyze_impact(self, model_id: str, lineage_manager) -> Dict:
+        # 제9장의 IntegratedLineageManager로 다운스트림 의존성 추적
+        downstream = lineage_manager.get_downstream(model_id)
+        # 다운스트림 의존 시스템이 남아 있으면 은퇴 차단(Blocker)으로 설정
+        return {
+            'model_id': model_id,
+            'downstream_dependencies': downstream,
+            'retirement_blocked': len(downstream) > 0,
+        }
 \end{lstlisting}
 
 
@@ -1645,10 +1688,10 @@ class RetirementImpactAnalyzer:
 \label{sec:12.6}
 
 \begin{practicaltool}{AI 운영 지표 대시보드 설계 가이드}
-\textbf{[실무 도구 12-1]} 다음 가이드를 활용하여 AI 모델 운영 및 Retire 판단을 위한 대시보드를 설계한다.
+\textbf{[실무 도구 12-1]} 다음 가이드를 활용하여 AI 모델 운영 및 은퇴 판단을 위한 대시보드를 설계한다.
 
 \paragraph{대시보드 구성 원칙}
-AI 운영 지표 대시보드는 다음 4개 영역으로 구성하며, 각 영역은 모델 Retire 의사결정에 필요한 핵심 지표를 실시간으로 제공한다.
+AI 운영 지표 대시보드는 다음 4개 영역으로 구성하며, 각 영역은 모델 은퇴 의사결정에 필요한 핵심 지표를 실시간으로 제공한다.
 
 \begin{enumerate}
  \item \textbf{모델 건강도 패널 (Model Health Panel)}
@@ -1659,7 +1702,7 @@ AI 운영 지표 대시보드는 다음 4개 영역으로 구성하며, 각 영�
   \item 자동 알림: 성능 지표가 임계값 하회 시 Slack/Teams 알림
  \end{itemize}
 
- \item \textbf{비즈니스 가치 패널 (Business Value Panel)}
+ \item \textbf{비즈니스 가치 패널 (비즈니스 Value Panel)}
  \begin{itemize}
   \item 일/주/월 별 예측 요청 수 추이
   \item 활성 소비자(Consumer) 수 추이
@@ -1714,24 +1757,24 @@ AI 운영 지표 대시보드는 다음 4개 영역으로 구성하며, 각 영�
 
 
 \begin{practicaltool}{모델 폐기(Retire) 체크리스트}
-\textbf{[실무 도구 12-2]} 다음 체크리스트를 활용하여 모델 Retire를 체계적으로 수행한다.
+\textbf{[실무 도구 12-2]} 다음 체크리스트를 활용하여 모델 은퇴를 체계적으로 수행한다.
 
-\paragraph{A. Retire 사전 준비}
+\paragraph{A. 은퇴 사전 준비}
 \begin{enumerate}
- \item[$\square$] Retire 트리거 확인 및 문서화 완료
+ \item[$\square$] 은퇴 트리거 확인 및 문서화 완료
  \item[$\square$] 모델 건강도 평가(12.1.3절 프레임워크) 수행 완료
  \item[$\square$] 영향받는 다운스트림 시스템 목록 작성 완료 (리니지 기반)
  \item[$\square$] 영향받는 이해관계자 목록 작성 완료
  \item[$\square$] 대체 모델/시스템 준비 상태 확인
- \item[$\square$] Retire 일정 및 마일스톤 수립
+ \item[$\square$] 은퇴 일정 및 마일스톤 수립
 \end{enumerate}
 
 \paragraph{B. 승인 및 통보}
 \begin{enumerate}
- \item[$\square$] AI 거버넌스 위원회 Retire 승인 획득
+ \item[$\square$] AI 거버넌스 위원회 은퇴 승인 획득
  \item[$\square$] CDO/CTO 최종 승인
  \item[$\square$] 이해관계자 사전 통보 (Planned: 30일 전 / Urgent: 7일 전)
- \item[$\square$] 소비자 시스템 담당자와 Migration 일정 합의
+ \item[$\square$] 소비자 시스템 담당자와 전환 일정 합의
  \item[$\square$] 고객 대면 서비스인 경우 고객 공지
 \end{enumerate}
 
@@ -1747,7 +1790,7 @@ AI 운영 지표 대시보드는 다음 4개 영역으로 구성하며, 각 영�
  \item[$\square$] (RAG) 벡터 DB 스냅샷 또는 메타데이터 아카이브
  \item[$\square$] (생성형 AI) 프롬프트 템플릿 및 가드레일 규칙 아카이브
  \item[$\square$] 아카이브 무결성 검증(체크섬 확인)
- \item[$\square$] Retention Period 설정 및 자동 계층 전환 정책 적용
+ \item[$\square$] 보존 기간 설정 및 자동 계층 전환 정책 적용
 \end{enumerate}
 
 \paragraph{D. 서비스 종료 및 리소스 회수}
@@ -1756,7 +1799,7 @@ AI 운영 지표 대시보드는 다음 4개 영역으로 구성하며, 각 영�
  \item[$\square$] API 엔드포인트 비활성화
  \item[$\square$] 모니터링 알림 비활성화
  \item[$\square$] 컴퓨팅 리소스(GPU/CPU 인스턴스) 회수
- \item[$\square$] 스토리지 리소스 정리(Hot Tier에서 제거)
+ \item[$\square$] 스토리지 리소스 정리(Hot 계층에서 제거)
  \item[$\square$] IAM 권한 및 서비스 계정 비활성화
  \item[$\square$] CI/CD 파이프라인 비활성화
 \end{enumerate}
@@ -1764,10 +1807,10 @@ AI 운영 지표 대시보드는 다음 4개 영역으로 구성하며, 각 영�
 \paragraph{E. 마무리 및 기록}
 \begin{enumerate}
  \item[$\square$] 모델 레지스트리 상태를 ``Retired''로 갱신
- \item[$\square$] Retire Retrospective 수행 및 Lessons Learned 기록
- \item[$\square$] Technical 부채 청산 내역 기록 (제거된 코드, 파이프라인, 설정)
+ \item[$\square$] 은퇴 회고 수행 및 Lessons Learned 기록
+ \item[$\square$] 기술 부채 청산 내역 기록 (제거된 코드, 파이프라인, 설정)
  \item[$\square$] 비용 절감 효과 산출 및 보고
- \item[$\square$] Retire 완료 보고서 작성 및 거버넌스 위원회 보고
+ \item[$\square$] 은퇴 완료 보고서 작성 및 거버넌스 위원회 보고
  \item[$\square$] 관련 문서 최종 갱신 (아키텍처 다이어그램, 시스템 목록 등)
 \end{enumerate}
 
@@ -1785,7 +1828,7 @@ AI 운영 지표 대시보드는 다음 4개 영역으로 구성하며, 각 영�
 %----------------------------------------------------------
 \subsection*{제12장 요약}
 
-본 장에서는 AI 모델 Retire와 Archiving의 전 과정을 체계적으로 다루었다. 핵심 내용을 정리하면 다음과 같다.
+본 장에서는 AI 모델 은퇴와 아카이빙의 전 과정을 체계적으로 다루었다. 핵심 내용을 정리하면 다음과 같다.
 
 \begin{table}[htbp]
 \centering
@@ -1795,26 +1838,26 @@ AI 운영 지표 대시보드는 다음 4개 영역으로 구성하며, 각 영�
 \toprule
 \textbf{주제} & \textbf{핵심 내용} \\
 \midrule
-Retire 기준과 트리거 &
-Technical, Business, 규제, Operational의 4대 요인으로 분류. 정량적 건강도 평가 프레임워크를 통해 객관적 Retire 의사결정 지원. \\
+은퇴 기준과 트리거 &
+기술, 비즈니스, 규제, 운영의 4대 요인으로 분류. 정량적 건강도 평가 프레임워크를 통해 객관적 은퇴 의사결정 지원. \\
 \midrule
 좀비 모델 탐지 &
 사용량, 소유자, 비용, 프레임워크 EOL을 기반으로 한 자동 탐지 시스템 구현. 주간/월간 정기 스캔으로 거버넌스 사각지대 해소. \\
 \midrule
-안전한 Retire 프로세스 &
-9단계 표준 절차(평가 $\rightarrow$ 승인 $\rightarrow$ 통보 $\rightarrow$ Migration $\rightarrow$ Archiving $\rightarrow$ Shutdown $\rightarrow$ 회수 $\rightarrow$ 문서화 $\rightarrow$ 완료). 긴급도별 차등 절차 운영. \\
+안전한 은퇴 프로세스 &
+9단계 표준 절차(평가 $\rightarrow$ 승인 $\rightarrow$ 통보 $\rightarrow$ 전환 $\rightarrow$ 아카이빙 $\rightarrow$ 종료 $\rightarrow$ 회수 $\rightarrow$ 문서화 $\rightarrow$ 완료). 긴급도별 차등 절차 운영. \\
 \midrule
-Archiving 전략 &
+아카이빙 전략 &
 계층형 스토리지(Hot/Warm/Cold)를 통한 비용 최적화. 클라우드 vs 온프레미스 하이브리드 전략. EU AI Act 10년 보존 의무 대응. \\
 \midrule
 머신 언러닝 &
 SISA 프레임워크를 통한 효율적 데이터 삭제. GDPR 삭제 요청과 규제 보존 의무 간 균형 전략. 감사 로그 유지. \\
 \midrule
-생성형 AI Retire &
-LLM 파인튜닝 모델의 기반 모델 의존성 관리. RAG 시스템 구성요소 간 연쇄 Retire. 프롬프트 템플릿 버저닝과 Archiving. \\
+생성형 AI 은퇴 &
+LLM 파인튜닝 모델의 기반 모델 의존성 관리. RAG 시스템 구성요소 간 연쇄 은퇴. 프롬프트 템플릿 버저닝과 아카이빙. \\
 \midrule
 지식 보존 &
-Retire Retrospective를 통한 조직 학습. Technical 부채 청산과 Retire의 연계. 리니지 기반 사후 영향 분석. \\
+은퇴 회고를 통한 조직 학습. 기술 부채 청산과 은퇴의 연계. 리니지 기반 사후 영향 분석. \\
 \midrule
 실무 도구 &
 AI 운영 지표 대시보드 설계 가이드(실무 도구 12-1). 모델 폐기 체크리스트(실무 도구 12-2). \\
@@ -1822,6 +1865,6 @@ AI 운영 지표 대시보드 설계 가이드(실무 도구 12-1). 모델 폐�
 \end{tabularx}
 \end{table}
 
-모델 Retire는 AI 거버넌스 생명주기의 마지막 단계이자, 동시에 다음 세대 모델을 위한 출발점이다. 체계적인 Retire 프로세스를 통해 조직은 (1) 좀비 모델에 의한 불필요한 비용과 리스크를 제거하고, (2) 규제 요건에 대한 선제적 준수를 확보하며, (3) 과거 모델의 경험과 지식을 조직 자산으로 축적할 수 있다.
+모델 은퇴는 AI 거버넌스 생명주기의 마지막 단계이자, 동시에 다음 세대 모델을 위한 출발점이다. 체계적인 은퇴 프로세스를 통해 조직은 (1) 좀비 모델에 의한 불필요한 비용과 리스크를 제거하고, (2) 규제 요건에 대한 선제적 준수를 확보하며, (3) 과거 모델의 경험과 지식을 조직 자산으로 축적할 수 있다.
 
-특히 생성형 AI 시대에는 LLM 파인튜닝 모델, RAG 시스템, 프롬프트 템플릿 등 새로운 유형의 아티팩트가 Retire 대상에 추가되었으며, 기반 모델 제공사의 Deprecation 일정에 따른 ``강제 Retire'' 시나리오도 대비해야 한다. EU AI Act의 10년 문서 보존 의무, GDPR의 삭제권과 보존 의무 간 긴장 관계 등 규제 환경의 복잡성이 증가하는 만큼, 본 장에서 제시한 프레임워크와 자동화 도구를 조직의 상황에 맞게 적용하여 AI 거버넌스의 완결성을 확보하기를 권고한다.
+특히 생성형 AI 시대에는 LLM 파인튜닝 모델, RAG 시스템, 프롬프트 템플릿 등 새로운 유형의 아티팩트가 은퇴 대상에 추가되었으며, 기반 모델 제공사의 Deprecation 일정에 따른 ``강제 은퇴'' 시나리오도 대비해야 한다. EU AI Act의 10년 문서 보존 의무, GDPR의 삭제권과 보존 의무 간 긴장 관계 등 규제 환경의 복잡성이 증가하는 만큼, 본 장에서 제시한 프레임워크와 자동화 도구를 조직의 상황에 맞게 적용하여 AI 거버넌스의 완결성을 확보하기를 권고한다.
