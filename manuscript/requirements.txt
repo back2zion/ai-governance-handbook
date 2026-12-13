@@ -1,4 +1,4 @@
 # AI Governance Python Tools Requirements
-numpy>=1.24.0
-pandas>=2.0.0
+numpy>=2.5.5
+pandas>=2.3.3,<3
 # Add more as specific tools are expanded

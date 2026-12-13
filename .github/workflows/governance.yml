@@ -20,7 +20,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.10"
+          python-version: "3.12"
       - name: 노트북 JSON 유효성 검증
         run: |
           python -c "
@@ -46,7 +46,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.10"
+          python-version: "3.12"
       - name: 핵심 의존성 설치
         run: pip install -q scikit-learn pandas numpy fairlearn
       - name: 반면교사 데이터셋 공정성 진단
@@ -102,7 +102,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.10"
+          python-version: "3.12"
       - name: 의존성 설치
         run: pip install -q pandas numpy scikit-learn
       - name: 드리프트 감지 실행
@@ -136,7 +136,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.10"
+          python-version: "3.12"
       - name: 의존성 설치
         run: pip install -q pandas numpy scikit-learn
       - name: 저장소 거버넌스 자가 감사
@@ -182,7 +182,7 @@ jobs:
           token: ${{ secrets.GITHUB_TOKEN }}
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.10"
+          python-version: "3.12"
       - name: 의존성 설치
         run: pip install -q pip-licenses
       - name: SBOM 갱신

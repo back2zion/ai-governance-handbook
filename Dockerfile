@@ -1,4 +1,4 @@
-FROM python:3.10-slim
+FROM python:3.12-slim
 
 LABEL maintainer="곽두일 <babel.ai.dub@gmail.com>"
 LABEL description="AI Governance Handbook — 완전 통제된 거버넌스 실습 환경"

@@ -1,6 +1,6 @@
 [build-system]
-requires = ["setuptools>=68", "wheel"]
-build-backend = "setuptools.backends.legacy:build"
+requires = ["setuptools>=80"]
+build-backend = "setuptools.build_meta"
 
 [project]
 name = "aigov"
@@ -8,7 +8,7 @@ version = "0.1.0"
 description = "The executable standard for AI Governance — AI 기본법 · EU AI Act · NIST AI RMF"
 readme = "README.md"
 license = {text = "Apache-2.0"}
-requires-python = ">=3.10"
+requires-python = ">=3.12"
 authors = [{name = "곽두일", email = "babel.ai.dub@gmail.com"}]
 keywords = ["ai-governance", "fairness", "mlops", "compliance", "ai-act", "ai-기본법"]
 classifiers = [
@@ -16,29 +16,29 @@ classifiers = [
     "Intended Audience :: Developers",
     "Intended Audience :: Science/Research",
     "License :: OSI Approved :: Apache Software License",
-    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.12",
     "Topic :: Scientific/Engineering :: Artificial Intelligence",
 ]
 dependencies = [
-    "fairlearn>=0.10.0",
-    "shap>=0.44.0",
-    "mlflow>=2.11.0",
-    "diffprivlib>=0.6.4",
-    "evidently>=0.4.30",
-    "scikit-learn>=1.4.0",
-    "pandas>=2.2.0",
-    "numpy>=1.26.0",
-    "matplotlib>=3.8.0",
-    "scipy>=1.12.0",
+    "fairlearn>=0.15.0",
+    "shap>=0.54.1",
+    "mlflow>=3.18.1",
+    "diffprivlib>=0.6.6",
+    "evidently>=0.7.23",
+    "scikit-learn>=1.8.0,<1.9",
+    "pandas>=2.3.3,<3",
+    "numpy>=2.5.5",
+    "matplotlib>=3.11.2",
+    "scipy>=1.18.1",
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=7.0", "jupyter>=1.0", "black", "ruff"]
-deep = ["torch>=2.2.0", "flwr>=1.8.0", "opacus>=1.4.0", "captum>=0.7.0"]
-all = ["aigov[dev,deep]", "sdv>=1.14.0", "alibi>=0.9.4", "alibi-detect>=0.12.0"]
+dev = ["pytest>=9.2.0", "jupyter>=1.1.1", "black", "ruff"]
+deep = ["torch>=2.15.0", "flwr>=1.46.0", "opacus>=1.6.0", "captum>=0.9.0"]
+all = ["aigov[dev,deep]", "sdv>=2.2.0"]
 
 [project.scripts]
-aigov = "aigov.cli:main"
+aigov = "aigov.__main__:main"
 
 [project.urls]
 Homepage = "https://github.com/back2zion/ai-governance-handbook"
@@ -46,4 +46,4 @@ Repository = "https://github.com/back2zion/ai-governance-handbook"
 
 [tool.setuptools.packages.find]
 where = ["."]
-include = ["core*"]
+include = ["core*", "aigov*"]

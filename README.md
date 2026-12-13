@@ -4,7 +4,7 @@
 
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/back2zion/ai-governance-handbook/blob/main/notebooks/ch10.ipynb)
-[![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
+[![Python 3.12+](https://img.shields.io/badge/python-3.12+-blue.svg)](https://www.python.org/downloads/)
 
 > *"거버넌스가 없는 AI는 브레이크 없는 자동차다. 이 저장소는 그 브레이크의 설계도다."*
 
@@ -43,7 +43,7 @@ code ai-governance-handbook
 # "Reopen in Container" 클릭
 ```
 
-DevContainer는 Python 3.10, 모든 의존성, Jupyter 서버를 자동으로 구성합니다.
+DevContainer는 Python 3.12, 모든 의존성, Jupyter 서버를 자동으로 구성합니다.
 
 ### Option 3: 로컬 설치
 
