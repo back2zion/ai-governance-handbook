@@ -74,9 +74,19 @@ class DriftDetector:
             if feat not in current.columns:
                 warnings.warn(f"'{feat}' 컬럼이 현재 데이터에 없습니다.")
                 continue
+            if not pd.api.types.is_numeric_dtype(current[feat]):
+                raise ValueError(
+                    f"'{feat}' 열이 현재 데이터에서 숫자가 아닙니다. "
+                    "같은 형식(숫자)으로 저장된 파일인지 확인하십시오."
+                )
             report = self._check_feature(feat, self.baseline[feat], current[feat])
             reports.append(report)
 
+        if not reports:
+            raise ValueError(
+                "기준·현재 데이터에 함께 있는 비교할 수치형 열이 없습니다. "
+                "두 파일의 열 이름을 확인하십시오."
+            )
         return sorted(reports, key=lambda r: r.psi, reverse=True)
 
     def _check_feature(self, feature: str,
@@ -93,9 +103,11 @@ class DriftDetector:
         base_counts, _ = np.histogram(baseline_series.dropna(), bins=bins)
         curr_counts, _ = np.histogram(current_series.dropna(), bins=bins)
 
-        # 비율 계산 (0 나누기 방지)
-        base_pct = (base_counts + 1e-6) / len(baseline_series)
-        curr_pct = (curr_counts + 1e-6) / len(current_series)
+        # 비율 계산 — 분모는 결측을 뺀 개수(결측이 섞이면 분포가 바뀐 것처럼 보이는 오탐 방지)
+        base_n = max(int(base_counts.sum()), 1)
+        curr_n = max(int(curr_counts.sum()), 1)
+        base_pct = (base_counts + 1e-6) / base_n
+        curr_pct = (curr_counts + 1e-6) / curr_n
 
         psi = float(np.sum((curr_pct - base_pct) * np.log(curr_pct / base_pct)))
 

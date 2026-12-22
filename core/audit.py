@@ -99,8 +99,9 @@ class GovernanceAuditor:
             if drifted:
                 checks["drift_monitoring_active"] = False  # 드리프트 미해결
 
-        # 수동 체크 항목 병합
+        # 수동 체크 항목 병합 (사용자가 손으로 쓴 JSON 이므로 먼저 검증)
         if manual_checks:
+            self._validate_manual_checks(manual_checks)
             checks.update(manual_checks)
 
         # 미체크 항목은 False 처리
@@ -134,6 +135,22 @@ class GovernanceAuditor:
             findings=findings,
             recommendations=recommendations,
         )
+
+    def _validate_manual_checks(self, manual_checks: Dict[str, Any]) -> None:
+        """체크리스트 키 오타·비불리언 값을 알기 쉬운 오류로 거른다."""
+        if not isinstance(manual_checks, dict):
+            raise ValueError("체크리스트는 {\"항목\": true/false} 형태의 JSON 객체여야 합니다.")
+        unknown = [k for k in manual_checks if k not in self.CHECKLIST]
+        if unknown:
+            raise ValueError(
+                f"알 수 없는 체크 항목: {', '.join(map(str, unknown))}. "
+                f"사용할 수 있는 항목: {', '.join(self.CHECKLIST)}"
+            )
+        bad = [k for k, v in manual_checks.items() if not isinstance(v, bool)]
+        if bad:
+            raise ValueError(
+                f"체크 항목 값은 true 또는 false 여야 합니다: {', '.join(bad)}"
+            )
 
     def _generate_recommendations(self, checks: Dict[str, bool]) -> List[str]:
         recs = []

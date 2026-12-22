@@ -87,6 +87,20 @@ class FairnessAuditor:
         if self.sensitive_attribute not in X.columns:
             raise ValueError(f"'{self.sensitive_attribute}' 컬럼이 데이터에 없습니다.")
 
+        y_true = self._as_binary(y_true, "정답(y_true)")
+        y_pred = self._as_binary(y_pred, "예측(y_pred)")
+        if not (len(X) == len(y_true) == len(y_pred)):
+            raise ValueError(
+                f"행 수가 서로 다릅니다: 데이터 {len(X)}행, 정답 {len(y_true)}개, "
+                f"예측 {len(y_pred)}개."
+            )
+        n_missing = int(X[self.sensitive_attribute].isna().sum())
+        if n_missing:
+            raise ValueError(
+                f"'{self.sensitive_attribute}' 값이 비어 있는 행 {n_missing}개가 있습니다. "
+                "결측 행을 빼거나 별도 값(예: 'unknown')으로 채운 뒤 다시 실행하십시오."
+            )
+
         groups = X[self.sensitive_attribute].unique()
         group_metrics = {}
 
@@ -115,6 +129,20 @@ class FairnessAuditor:
             disparate_impact=di,
             group_metrics=group_metrics,
         )
+
+    @staticmethod
+    def _as_binary(values, name: str) -> np.ndarray:
+        """0/1(또는 True/False) 이진 배열로 검증·변환."""
+        arr = np.asarray(values)
+        if arr.dtype == bool:
+            return arr.astype(int)
+        try:
+            num = arr.astype(float)
+        except (TypeError, ValueError):
+            num = None
+        if num is None or np.isnan(num).any() or not np.isin(num, (0.0, 1.0)).all():
+            raise ValueError(f"{name} 값은 0 또는 1 이어야 합니다(이진 분류만 지원).")
+        return num.astype(int)
 
     def _true_positive_rate(self, y_true: np.ndarray, y_pred: np.ndarray) -> float:
         """True Positive Rate (재현율) 계산."""

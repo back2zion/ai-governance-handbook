@@ -50,8 +50,9 @@ DevContainer는 Python 3.12, 모든 의존성, Jupyter 서버를 자동으로 �
 ```bash
 git clone https://github.com/back2zion/ai-governance-handbook
 cd ai-governance-handbook
-pip install -e .
-python -m aigov --help
+uv sync                      # 가상환경(.venv) + 의존성 (uv.lock 기준)
+uv run python -m aigov --help
+uv run --extra dev pytest -q tests   # 단위 테스트
 ```
 
 ---
@@ -64,22 +65,26 @@ python -m aigov --help
 core/
 ├── fairness.py    # 공정성 진단 엔진 (Demographic Parity, Equal Opportunity)
 ├── drift.py       # 드리프트 감지 (데이터 드리프트, 개념 드리프트)
-├── audit.py       # 알고리즘 감사 (SHAP 기반 설명 가능성, 감사 리포트)
-└── cli.py         # CLI 도구 (check / audit / drift 서브커맨드)
+└── audit.py       # 거버넌스 체크리스트 감사 리포트
+aigov/
+└── __main__.py    # CLI 도구 (check / audit / drift 서브커맨드)
 ```
 
 ## CLI
 
 ```bash
-# 모델 공정성 및 편향 점검
-python -m aigov check --model model.pkl --data data.csv
+# 공정성 점검 — CSV 에 민감 속성·정답·예측 열이 있어야 함
+python -m aigov check --data data.csv --sensitive gender --target label --pred prediction --output fairness.json
 
-# 알고리즘 감사 리포트 생성
-python -m aigov audit --report output.json
+# 거버넌스 체크리스트 감사 리포트 (체크리스트 JSON: {"pii_anonymized": true, ...})
+python -m aigov audit --model-name 대출심사AI --checklist checklist.json --output audit.json
 
-# 프로덕션 드리프트 탐지
+# 드리프트 탐지 — 두 파일, 또는 한 파일을 split 열로 나눠서
 python -m aigov drift --baseline train.csv --current prod.csv
+python -m aigov drift --data data/drifted_credit.csv --split-column split
 ```
+
+종료 코드: `0` 기준 충족 · `1` 위험 감지 · `2` 입력 오류(파일 없음, 빈 파일, 없는 열, 0/1 이 아닌 레이블, 체크리스트 키 오타 등 — 한 줄 오류 문구로 안내).
 
 ---
 
@@ -90,7 +95,7 @@ python -m aigov drift --baseline train.csv --current prod.csv
 | 데이터셋 | 주입된 문제 | 탐지 명령 | 관련 챕터 |
 |---------|-----------|----------|---------|
 | `data/biased_hiring.csv` | 성별 편향 (Demographic Parity 위반) | `python -m aigov check --data data/biased_hiring.csv` | ch03, ch11 |
-| `data/drifted_credit.csv` | 분포 드리프트 (12개월 누적) | `python -m aigov drift --baseline ... --current ...` | ch12, ch14 |
+| `data/drifted_credit.csv` | 분포 드리프트 (12개월 누적) | `python -m aigov drift --data data/drifted_credit.csv --split-column split` | ch12, ch14 |
 | `data/poisoned_supply.csv` | 데이터 공급망 오염 (정답 라벨 `is_poisoned` 포함) | 자체 탐지기 구현 실습용 | ch15 |
 
 CLI 한 줄로 주입된 문제가 자동 탐지되는 것을 확인할 수 있습니다 (예: `biased_hiring.csv` → DP Ratio 0.475, 위험 등급 HIGH). 관련 챕터에서는 같은 문제를 탐지하는 도구를 직접 구현합니다.

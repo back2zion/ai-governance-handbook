@@ -4,10 +4,38 @@ aigov CLI — AI 거버넌스 커맨드라인 도구
 사용법:
   python -m aigov check  --data data.csv --sensitive gender
   python -m aigov drift  --baseline train.csv --current prod.csv
+  python -m aigov drift  --data data.csv --split-column split
   python -m aigov audit  --output report.json
+
+종료 코드: 0 = 기준 충족, 1 = 위험 감지, 2 = 입력 오류(파일·열·형식)
 """
 import argparse
 import sys
+
+EXIT_INPUT_ERROR = 2
+
+
+def _fail(message: str) -> None:
+    """사용자 입력 오류: 스택트레이스 대신 한 줄 안내 후 종료 코드 2."""
+    print(f"오류: {message}", file=sys.stderr)
+    sys.exit(EXIT_INPUT_ERROR)
+
+
+def _read_csv(path: str):
+    """CSV 를 읽고, 흔한 실패를 알기 쉬운 문구로 바꾼다."""
+    import pandas as pd
+    try:
+        return pd.read_csv(path)
+    except FileNotFoundError:
+        _fail(f"'{path}' 파일을 찾을 수 없습니다.")
+    except IsADirectoryError:
+        _fail(f"'{path}' 는 파일이 아니라 폴더입니다.")
+    except pd.errors.EmptyDataError:
+        _fail(f"'{path}' 파일이 비어 있습니다.")
+    except pd.errors.ParserError as e:
+        _fail(f"'{path}' 를 CSV 로 읽지 못했습니다(줄마다 열 개수가 같은지 확인): {e}")
+    except UnicodeDecodeError:
+        _fail(f"'{path}' 의 글자 인코딩을 읽지 못했습니다. UTF-8 로 저장해 주십시오.")
 
 
 def cmd_check(args):
@@ -20,22 +48,23 @@ def cmd_check(args):
     print(f"  데이터: {args.data}")
     print(f"  민감 속성: {args.sensitive}\n")
 
-    try:
-        df = pd.read_csv(args.data)
-    except FileNotFoundError:
-        print(f"오류: '{args.data}' 파일을 찾을 수 없습니다.")
-        sys.exit(1)
+    df = _read_csv(args.data)
 
-    if args.target not in df.columns or args.pred not in df.columns:
-        print(f"오류: '{args.target}' 또는 '{args.pred}' 컬럼이 없습니다.")
-        sys.exit(1)
+    missing = [c for c in (args.sensitive, args.target, args.pred) if c not in df.columns]
+    if missing:
+        _fail(f"열 {', '.join(missing)} 이(가) 없습니다. 파일에 있는 열: "
+              f"{', '.join(map(str, df.columns))} "
+              "(--sensitive / --target / --pred 로 열 이름을 지정하십시오)")
 
     y_true = df[args.target].values
     y_pred = df[args.pred].values
 
     auditor = FairnessAuditor(sensitive_attribute=args.sensitive,
                               model_name=args.model_name or args.data)
-    report = auditor.audit(df, y_true, y_pred)
+    try:
+        report = auditor.audit(df, y_true, y_pred)
+    except ValueError as e:
+        _fail(str(e))
     print(report.summary())
 
     if args.output:
@@ -59,19 +88,35 @@ def cmd_drift(args):
     import pandas as pd
     from core.drift import DriftDetector
 
-    print(f"\n[aigov drift] 드리프트 감지 시작")
-    print(f"  기준 데이터: {args.baseline}")
-    print(f"  현재 데이터: {args.current}\n")
-
-    try:
-        baseline = pd.read_csv(args.baseline)
-        current = pd.read_csv(args.current)
-    except FileNotFoundError as e:
-        print(f"오류: {e}")
-        sys.exit(1)
+    if args.data:
+        if not args.split_column:
+            _fail("--data 를 쓸 때는 --split-column 으로 기준/현재를 나누는 열을 지정하십시오.")
+        df = _read_csv(args.data)
+        col = args.split_column
+        if col not in df.columns:
+            _fail(f"'{col}' 열이 없습니다. 파일에 있는 열: {', '.join(map(str, df.columns))}")
+        labels = set(df[col].dropna().astype(str))
+        for name in (args.baseline_value, args.current_value):
+            if name not in labels:
+                _fail(f"'{col}' 열에 '{name}' 값이 없습니다. 있는 값: {', '.join(sorted(labels))}")
+        baseline = df[df[col].astype(str) == args.baseline_value].drop(columns=[col])
+        current = df[df[col].astype(str) == args.current_value].drop(columns=[col])
+        print(f"\n[aigov drift] 드리프트 감지 시작")
+        print(f"  데이터: {args.data} ({col}={args.baseline_value} → {args.current_value})\n")
+    elif args.baseline and args.current:
+        print(f"\n[aigov drift] 드리프트 감지 시작")
+        print(f"  기준 데이터: {args.baseline}")
+        print(f"  현재 데이터: {args.current}\n")
+        baseline = _read_csv(args.baseline)
+        current = _read_csv(args.current)
+    else:
+        _fail("--baseline 과 --current 를 함께 주거나, --data 와 --split-column 을 주십시오.")
 
     detector = DriftDetector(baseline)
-    reports = detector.detect(current)
+    try:
+        reports = detector.detect(current)
+    except ValueError as e:
+        _fail(str(e))
     detector.print_summary(reports)
 
     drifted = [r for r in reports if r.status == "drift"]
@@ -89,10 +134,18 @@ def cmd_audit(args):
     manual = {}
     if args.checklist:
         import json
-        with open(args.checklist) as f:
-            manual = json.load(f)
+        try:
+            with open(args.checklist, encoding="utf-8") as f:
+                manual = json.load(f)
+        except FileNotFoundError:
+            _fail(f"'{args.checklist}' 파일을 찾을 수 없습니다.")
+        except (json.JSONDecodeError, UnicodeDecodeError) as e:
+            _fail(f"'{args.checklist}' 가 올바른 JSON 이 아닙니다: {e}")
 
-    record = auditor.audit(manual_checks=manual)
+    try:
+        record = auditor.audit(manual_checks=manual)
+    except ValueError as e:
+        _fail(str(e))
 
     print(f"  감사 ID   : {record.audit_id}")
     print(f"  모델명    : {record.model_name}")
@@ -133,8 +186,12 @@ def main():
 
     # drift 서브커맨드
     p_drift = sub.add_parser("drift", help="드리프트 감지 (Data Drift Detection)")
-    p_drift.add_argument("--baseline", required=True, help="기준 데이터 CSV")
-    p_drift.add_argument("--current", required=True, help="현재 데이터 CSV")
+    p_drift.add_argument("--baseline", help="기준 데이터 CSV")
+    p_drift.add_argument("--current", help="현재 데이터 CSV")
+    p_drift.add_argument("--data", help="기준·현재가 한 파일에 있는 CSV (--split-column 과 함께)")
+    p_drift.add_argument("--split-column", help="기준/현재를 나누는 열 이름 (예: split)")
+    p_drift.add_argument("--baseline-value", default="baseline", help="기준 행의 값 (기본: baseline)")
+    p_drift.add_argument("--current-value", default="current", help="현재 행의 값 (기본: current)")
 
     # audit 서브커맨드
     p_audit = sub.add_parser("audit", help="거버넌스 종합 감사 리포트")
