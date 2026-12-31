@@ -176,6 +176,9 @@ jobs:
     name: "📦 Auto-update SBOM"
     runs-on: ubuntu-latest
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    # 저장소 기본 토큰은 읽기 전용이라, sbom.json 자동 커밋을 올리는 이 작업에만 쓰기 권한을 줍니다.
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
         with:
@@ -184,17 +187,28 @@ jobs:
         with:
           python-version: "3.12"
       - name: 의존성 설치
-        run: pip install -q pip-licenses
+        # 프로젝트 의존성은 별도 가상 환경에 설치하고, pip-licenses 는 그 환경을 읽기만 합니다.
+        # (도구 자신과 그 의존성이 SBOM 에 섞이지 않게)
+        run: |
+          python -m venv .sbom-venv
+          # torch 는 CPU 판으로(러너 디스크·시간 절약, 라이선스는 같음)
+          .sbom-venv/bin/pip install -q --extra-index-url https://download.pytorch.org/whl/cpu -r requirements.txt
+          pip install -q "pip-licenses>=5"
       - name: SBOM 갱신
         run: |
           python -c "
           import json, subprocess, datetime
 
           result = subprocess.run(
-              ['pip-licenses', '--format=json', '--with-urls', '--with-description'],
+              ['pip-licenses', '--python', '.sbom-venv/bin/python',
+               '--format=json', '--with-urls', '--with-description'],
               capture_output=True, text=True
           )
-          packages = json.loads(result.stdout) if result.returncode == 0 else []
+          if result.returncode != 0:
+              raise SystemExit('pip-licenses 실패: ' + result.stderr)
+          packages = json.loads(result.stdout)
+          if not packages:
+              raise SystemExit('SBOM 구성 요소가 0개 — sbom.json 을 덮어쓰지 않음')
 
           sbom = {
               'bomFormat': 'CycloneDX',
@@ -231,6 +245,7 @@ jobs:
         run: |
           git config user.name  "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
+          rm -rf .sbom-venv
           git add sbom.json
           git diff --cached --quiet || git commit -m "ci: auto-update SBOM [skip ci]"
           git push
